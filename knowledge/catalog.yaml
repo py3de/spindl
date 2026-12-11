@@ -1,0 +1,164 @@
+# Data catalog (semantic layer): what each table and column means, in words the agent can match.
+# The agent searches this file to pick tables and columns before writing SQL, so every column in
+# knowledge/schema.sql must be described here (checked by tests/test_catalog.py).
+# synonyms: words people use for it, in English and German.
+
+tables:
+  documents:
+    description: Manuals the knowledge was extracted from, one row per document and language.
+    synonyms: [manual, documentation, Anleitung, Betriebsanleitung, Handbuch]
+    columns:
+      doc_id: Document number printed on the manual (Rexroth R911..., AVENTICS R41...).
+      title: Product and document title.
+      family: Product family (servomotor, drive, pneumatics, robotics).
+      publisher: Who published the manual.
+      doc_type: Kind of document (operating_instructions, quick_start, overview, user_manual).
+      language: Language of the document (de, en, or multi for multilingual PDFs).
+      edition: Edition of the document.
+      pages: Number of pages.
+      sha256: Checksum of the PDF file.
+      twin_doc_id: The same manual in the other language.
+
+  specs:
+    description: Technical data per product variant, e.g. rated current, mass, dimensions, voltages.
+    synonyms: [technical data, rating, specification, Technische Daten, Kenndaten, Nennwert, datasheet]
+    columns:
+      spec_id: Identifier of the record.
+      doc_id: Manual the value comes from.
+      page: Page in that manual.
+      product: Product family, e.g. HCS01, MS2N.
+      variant: Type code of the variant the value applies to.
+      parameter: Normalized parameter name in English snake_case, e.g. rated_input_current, mass.
+      label: Parameter name as printed in the manual.
+      symbol: Formula symbol, e.g. ILN.
+      value_text: Value exactly as printed.
+      value_num: First numeric value, decimal point normalized.
+      unit: Unit as printed, e.g. A, kg, mm, V.
+      conditions: Conditions of the value, e.g. UL rating, ambient temperature, 1-phase or 3-phase.
+      method: How it was extracted (rule or llm).
+      confidence: Extraction confidence between 0 and 1.
+      status: Review status (pending, approved, rejected).
+
+  faults:
+    description: Troubleshooting knowledge from the manuals, symptom with possible cause and remedy.
+    synonyms: [troubleshooting, malfunction, error, problem, Störung, Fehler, Fehlerbehebung, Ursache, Abhilfe]
+    columns:
+      fault_id: Identifier of the record.
+      doc_id: Manual it comes from.
+      page: Page in that manual.
+      language: Language of the text (de or en).
+      product: Product family.
+      component: Affected component, if stated.
+      symptom: What is observed, e.g. vibrations, running noise, motor does not run.
+      cause: Possible cause of the symptom.
+      remedy: What to do about it.
+      twin_fault_id: The same row in the other language.
+      method: How it was extracted (rule or llm).
+      confidence: Extraction confidence between 0 and 1.
+      status: Review status (pending, approved, rejected).
+
+  maintenance_rules:
+    description: Maintenance tasks with intervals and conditions, e.g. cleaning, bearing life, brake checks.
+    synonyms: [maintenance, service, inspection, interval, Wartung, Instandhaltung, Inspektion, Wartungsintervall]
+    columns:
+      rule_id: Identifier of the record.
+      doc_id: Manual it comes from.
+      page: Page in that manual.
+      language: Language of the text.
+      product: Product family.
+      component: Component the task is about, e.g. bearing, cooling ribs, holding brake.
+      task: What has to be done.
+      interval_value: Number of the interval, e.g. 1 for one year.
+      interval_unit: Unit of the interval (hours, operating_hours, months, years, cycles).
+      interval_kind: at_latest, every, after or condition_based.
+      condition: When the task applies, if it depends on a condition.
+      consequence: What happens if the task is skipped.
+      quote: Short source sentence used to check the record against its page.
+      method: How it was extracted (rule or llm).
+      confidence: Extraction confidence between 0 and 1.
+      status: Review status (pending, approved, rejected).
+
+  safety_conditions:
+    description: Safety instructions tied to tasks or situations, with hazard and required measures.
+    synonyms: [safety, hazard, warning, danger, Sicherheit, Gefahr, Warnung, Vorsicht]
+    columns:
+      safety_id: Identifier of the record.
+      doc_id: Manual it comes from.
+      page: Page in that manual.
+      language: Language of the text.
+      product: Product family.
+      level: Severity (danger, warning, caution, notice).
+      hazard: The hazard, e.g. hot surface above 60 °C.
+      applies_to: Task or situation it applies to.
+      measures: What has to be done to stay safe.
+      method: How it was extracted (rule or llm).
+      confidence: Extraction confidence between 0 and 1.
+      status: Review status (pending, approved, rejected).
+
+  review_log:
+    description: Every human review decision on an extracted record.
+    synonyms: [review, approval, Freigabe, Prüfung]
+    columns:
+      review_id: Identifier of the decision.
+      record_table: Table of the reviewed record.
+      record_id: Identifier of the reviewed record.
+      decision: approve, reject or edit.
+      reviewer: Who decided.
+      note: Optional comment.
+      decided_at: When the decision was made.
+
+  machines:
+    description: The CNC milling machines in the Bosch CNC_Machining dataset.
+    synonyms: [machine, CNC, milling machine, Maschine, Fräsmaschine, Anlage]
+    columns:
+      machine_id: Machine identifier M01, M02 or M03.
+      machine_type: Kind of machine (cnc_milling).
+      description: Short description.
+
+  processes:
+    description: Machining operations (tool operations) performed on the machines, OP00 to OP14.
+    synonyms: [process, operation, machining step, Prozess, Arbeitsgang, Bearbeitungsschritt]
+    columns:
+      process_id: Operation identifier OP00 to OP14.
+      description: Short description, if known.
+
+  runs:
+    description: One recorded execution of an operation on a machine, labelled good or bad by experts.
+    synonyms: [run, recording, cycle, execution, Lauf, Messung, Zyklus]
+    columns:
+      run_id: Identifier, e.g. M02_Aug_2019_OP03_000.
+      machine_id: Machine the run was recorded on.
+      process_id: Operation that was executed.
+      timeframe: Dataset period of six months, e.g. Aug_2019.
+      period_start: First day of that period.
+      label: Expert label, good (normal) or bad (anomalous vibration).
+      n_samples: Number of samples per axis.
+      duration_s: Duration in seconds (samples divided by 2000 Hz).
+
+  run_features:
+    description: Vibration features per run and accelerometer axis, computed from the raw 2 kHz signal.
+    synonyms: [vibration, acceleration, Schwingung, Vibration, Beschleunigung, signal features]
+    columns:
+      run_id: Run the features belong to.
+      axis: Accelerometer axis x, y or z.
+      rms: Root mean square of the acceleration, the overall vibration level.
+      peak: Largest absolute acceleration.
+      crest_factor: Peak divided by RMS; high values mean short impacts.
+      kurtosis: Peakedness of the signal; high values point to impacts such as bearing damage.
+      band_0_100: Share of spectral energy between 0 and 100 Hz.
+      band_100_300: Share of spectral energy between 100 and 300 Hz.
+      band_300_600: Share of spectral energy between 300 and 600 Hz.
+      band_600_1000: Share of spectral energy between 600 and 1000 Hz.
+
+  assets:
+    description: Which motors, drives and pneumatics each machine uses (demo assumption), linking machines to manuals.
+    synonyms: [asset, component, equipment, installed base, Komponente, Baugruppe, Anlagenteil]
+    columns:
+      asset_id: Identifier, e.g. M02-SPINDLE-MOTOR.
+      machine_id: Machine the component is built into.
+      role: Function, e.g. spindle_motor, axis_drive, pneumatics.
+      product: Product family, e.g. MS2N, HCS04, AV-EP.
+      variant: Type code, if known.
+      doc_ids: Manuals for this component, comma-separated.
+      installed: Installation date, if known.
+      assumption: TRUE if the mapping is a demo assumption rather than plant data.

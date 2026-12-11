@@ -1,0 +1,13 @@
+# source data: copyrighted manuals and the large CNC dataset are never committed
+data/raw/
+data/interim/
+# build product, rebuilt by `python -m spindl.store build`
+knowledge/*.duckdb
+knowledge/*.duckdb.wal
+# local secrets and environments
+.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/

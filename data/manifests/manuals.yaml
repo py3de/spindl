@@ -1,0 +1,322 @@
+description: 'Manuals used by Spindl part B. The PDFs are copyrighted and are NOT in this repository: download them
+  from the official source, put them in data/raw/manuals/, and run `python -m pipelines.b_documents.download --verify`.'
+excluded:
+- file: BoschRexroth_EN_Kassow_Robots_EDGE_Edition.pdf
+  reason: 'not a manual: a 40-second MP4 video with a .pdf file name'
+documents:
+- doc_id: R911339011
+  title: IndraDrive drive controllers, power sections HCS01
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: HCS01
+  doc_type: operating_instructions
+  language: de
+  edition: '01'
+  pages: 88
+  file: BoschRexroth_DE_R911339011_IndraDrive_HCS01.pdf
+  sha256: 6336dc59b3cb2c5fac9f2cd6051301afc70df7f1d582c5179cf4b203e0236470
+  twin_doc_id: R911339012
+  source: Bosch Rexroth media directory, search for document number R911339011
+- doc_id: R911339012
+  title: IndraDrive drive controllers, power sections HCS01
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: HCS01
+  doc_type: operating_instructions
+  language: en
+  edition: '01'
+  pages: 88
+  file: BoschRexroth_EN_R911339012_IndraDrive_HCS01.pdf
+  sha256: 60a47039ab874f3b1b467a4d56921cd87b4a466e8dbb1bb14f1652396f852f0f
+  twin_doc_id: R911339011
+  source: Bosch Rexroth media directory, search for document number R911339012
+- doc_id: R911339017
+  title: IndraDrive drive controllers, power sections HCS02
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: HCS02
+  doc_type: operating_instructions
+  language: de
+  edition: '01'
+  pages: 72
+  file: BoschRexroth_DE_R911339017_IndraDrive_HCS02.pdf
+  sha256: 1812b83353f6be37678aa04b49ea4d951d9ce14cffa4ebaa8d8e6e2a22fa87c3
+  twin_doc_id: R911339018
+  source: Bosch Rexroth media directory, search for document number R911339017
+- doc_id: R911339018
+  title: IndraDrive drive controllers, power sections HCS02
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: HCS02
+  doc_type: operating_instructions
+  language: en
+  edition: '01'
+  pages: 70
+  file: BoschRexroth_EN_R911339018_IndraDrive_HCS02.pdf
+  sha256: 53367668f7ab8d3820126172088b2f89a9c40a8aa0ad8ce809c496213bc95ba0
+  twin_doc_id: R911339017
+  source: Bosch Rexroth media directory, search for document number R911339018
+- doc_id: R911339031
+  title: IndraDrive drive controllers, power sections HCS04
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: HCS04
+  doc_type: operating_instructions
+  language: de
+  edition: '01'
+  pages: 82
+  file: BoschRexroth_DE_R911339031_IndraDrive_HCS04.pdf
+  sha256: bcb12a45b197766a775735aea858868f36dcd88c10013c99300e5070ed6913cd
+  twin_doc_id: R911339032
+  source: Bosch Rexroth media directory, search for document number R911339031
+- doc_id: R911339032
+  title: IndraDrive drive controllers, power sections HCS04
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: HCS04
+  doc_type: operating_instructions
+  language: en
+  edition: '01'
+  pages: 82
+  file: BoschRexroth_EN_R911339032_IndraDrive_HCS04.pdf
+  sha256: 1a703599111711d19335db35f13460f2e76d8dbb099c9568569e07ef19687336
+  twin_doc_id: R911339031
+  source: Bosch Rexroth media directory, search for document number R911339032
+- doc_id: R911347936
+  title: IndraDrive ML HMU05, HNA05, HLT05
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: HMU05
+  doc_type: operating_instructions
+  language: de
+  edition: '01'
+  pages: 84
+  file: BoschRexroth_DE_R911347936_IndraDrive_ML_HMU05.pdf
+  sha256: 38adc5e354c64042fb2332be26139a777ce9948f8c6b13f7869f6a301aac1419
+  twin_doc_id: R911347937
+  source: Bosch Rexroth media directory, search for document number R911347936
+- doc_id: R911347937
+  title: IndraDrive ML HMU05, HNA05, HLT05
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: HMU05
+  doc_type: operating_instructions
+  language: en
+  edition: '01'
+  pages: 82
+  file: BoschRexroth_EN_R911347937_IndraDrive_ML_HMU05.pdf
+  sha256: 62b95db3fcd9d2fd5d7d031a784167a566fffe92c345b4cac349863faa485732
+  twin_doc_id: R911347936
+  source: Bosch Rexroth media directory, search for document number R911347937
+- doc_id: R911339049
+  title: IndraDrive supply units HMV01
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: HMV01
+  doc_type: operating_instructions
+  language: de
+  edition: '01'
+  pages: 86
+  file: BoschRexroth_DE_R911339049_IndraDrive_HMV01.pdf
+  sha256: 0859791111e437c6bca1382e568caaf1e673d074f196141ad590de2715851d9d
+  twin_doc_id: R911339050
+  source: Bosch Rexroth media directory, search for document number R911339049
+- doc_id: R911339050
+  title: IndraDrive supply units HMV01
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: HMV01
+  doc_type: operating_instructions
+  language: en
+  edition: '01'
+  pages: 84
+  file: BoschRexroth_EN_R911339050_IndraDrive_HMV01.pdf
+  sha256: 1727f0bbe0da6d84b17fc279eedbbc49554828712f66331a4d9d3929e7c60676
+  twin_doc_id: R911339049
+  source: Bosch Rexroth media directory, search for document number R911339050
+- doc_id: R911339105
+  title: IndraDrive Mi distributed servo drive KSM02
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: KSM02
+  doc_type: operating_instructions
+  language: de
+  edition: '01'
+  pages: 82
+  file: BoschRexroth_DE_R911339105_IndraDrive_Mi_KSM02.pdf
+  sha256: 327ce3c085a117a5f7184cf16379cbc167777256e1e4248f9fd4b22703e82076
+  twin_doc_id: R911339106
+  source: Bosch Rexroth media directory, search for document number R911339105
+- doc_id: R911339106
+  title: IndraDrive Mi distributed servo drive KSM02
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: KSM02
+  doc_type: operating_instructions
+  language: en
+  edition: '01'
+  pages: 82
+  file: BoschRexroth_EN_R911339106_IndraDrive_Mi_KSM02.pdf
+  sha256: 3296f9f11d7400e300ccb35918cbd3bbe7f34a94ef2a4d254ad1f5993faac8c5
+  twin_doc_id: R911339105
+  source: Bosch Rexroth media directory, search for document number R911339106
+- doc_id: R911392532
+  title: ctrlX DRIVE drive controllers and supply units
+  publisher: Bosch Rexroth AG
+  family: drive
+  product: ctrlX_DRIVE
+  doc_type: operating_instructions
+  language: en
+  edition: '03'
+  pages: 278
+  file: BoschRexroth_EN_R911392532_ctrlX_DRIVE.pdf
+  sha256: fdbb4a930c9956ca35e77be7575b6fea80cd4ba31123c3b3045b2afbfb6c8521
+  source: Bosch Rexroth media directory, search for document number R911392532
+- doc_id: R414007537
+  title: AV-EP pressure regulator
+  publisher: Emerson (AVENTICS)
+  family: pneumatics
+  product: AV-EP
+  doc_type: operating_instructions
+  language: multi
+  edition: AB
+  pages: 108
+  file: AVENTICS_DE_AV-EP_Druckregelventil.pdf
+  sha256: d63b00469cf4fce475d2d88187dd2381b887146c78d9ab725a10106282c03bfa
+  source: Official AVENTICS download, see links in the AV03/AV05 overview sheet
+- doc_id: R412018507
+  title: 'AV03/AV05 valve system: assembly and connection'
+  publisher: Emerson (AVENTICS)
+  family: pneumatics
+  product: AV03-AV05
+  doc_type: operating_instructions
+  language: multi
+  edition: AK
+  pages: 100
+  file: AVENTICS_DE_AV03-05_Montage_Ventilsystem.pdf
+  sha256: 177d9c5364353785fc1759ce21d7a2d6de99d31f0e0f3e0780fda148400c9851
+  source: Official AVENTICS download, see links in the AV03/AV05 overview sheet
+- doc_id: R412026229
+  title: AV03/AV05 ATEX-certified valve system
+  publisher: Emerson (AVENTICS)
+  family: pneumatics
+  product: AV03-AV05
+  doc_type: operating_instructions
+  language: multi
+  edition: AB
+  pages: 36
+  file: AVENTICS_EN_AV03-05_ATEX_Valve_System.pdf
+  sha256: 34f7b2e17ac32e2349642980066b0e063168c78790dd54c2ffbf64b263dd4c66
+  source: Official AVENTICS download, see links in the AV03/AV05 overview sheet
+- doc_id: R412018148
+  title: AV03/AV05 safety functions
+  publisher: Emerson (AVENTICS)
+  family: pneumatics
+  product: AV03-AV05
+  doc_type: operating_instructions
+  language: multi
+  edition: AC
+  pages: 56
+  file: AVENTICS_EN_AV03-05_Safety_Functions.pdf
+  sha256: 1f27722dff01ca76b7253790f51799d002635071298853a3b2e532c2c4eddc6e
+  source: Official AVENTICS download, see links in the AV03/AV05 overview sheet
+- doc_id: AV03-AV05-OVERVIEW
+  title: AV03/AV05 manuals overview sheet (official download links)
+  publisher: Emerson (AVENTICS)
+  family: pneumatics
+  product: AV03-AV05
+  doc_type: overview
+  language: multi
+  edition: null
+  pages: 2
+  file: Manuals_OverviewSheet_AV03-AV05_20260428.pdf
+  sha256: 3c049e5e37b248c71aaeafb0462b47a524938263792a5628df7d32591c569ae1
+  source: Official AVENTICS download, see links in the AV03/AV05 overview sheet
+- doc_id: COBOT-PALLETIZER
+  title: Cobot Palletizer (Kassow Robots) user manual
+  publisher: Bosch Rexroth AG
+  family: robotics
+  product: Cobot Palletizer
+  doc_type: user_manual
+  language: en
+  edition: null
+  pages: 32
+  file: BoschRexroth_EN_Cobot_Palletizer_Kassow_User_Manual.pdf
+  sha256: ce884d21f5b70b9ae13637144d0519637f14e51d2e99f9b776e8957dd3d2d16b
+  source: Bosch Rexroth product page (no document number printed)
+- doc_id: SFE-ACCESSORIES
+  title: Smart Flex Effector accessories
+  publisher: Bosch Rexroth AG
+  family: robotics
+  product: Smart Flex Effector
+  doc_type: operating_instructions
+  language: multi
+  edition: null
+  pages: 26
+  file: BoschRexroth_DE-EN_Smart_Flex_Effector_Accessories.pdf
+  sha256: e9f148eedc7ca170f2dcb11b229830c44407838f70f526b63d9557a354f68572
+  source: Bosch Rexroth product page (no document number printed)
+- doc_id: SFE-QUICKSTART
+  title: Smart Flex Effector quick start
+  publisher: Bosch Rexroth AG
+  family: robotics
+  product: Smart Flex Effector
+  doc_type: quick_start
+  language: multi
+  edition: null
+  pages: 4
+  file: BoschRexroth_DE-EN_Smart_Flex_Effector_Quick_Start.pdf
+  sha256: 48b11d54a4ce6b6ff2b8a07859d0ee430d6b21a2d38c40085566cb61dcaa90cf
+  source: Bosch Rexroth product page (no document number printed)
+- doc_id: R911347580
+  title: MS2N synchronous servo motors
+  publisher: Bosch Rexroth AG
+  family: servomotor
+  product: MS2N
+  doc_type: operating_instructions
+  language: de
+  edition: 08
+  pages: 116
+  file: BoschRexroth_DE_R911347580_MS2N_Servomotoren.pdf
+  sha256: 06ce740f951393a59f2fafe7f2394cc3a483878602ab4a8e8618a5daf4d07cd2
+  twin_doc_id: R911347581
+  source: Bosch Rexroth media directory, search for document number R911347580
+- doc_id: R911347581
+  title: MS2N synchronous servo motors
+  publisher: Bosch Rexroth AG
+  family: servomotor
+  product: MS2N
+  doc_type: operating_instructions
+  language: en
+  edition: 08
+  pages: 114
+  file: BoschRexroth_EN_R911347581_MS2N_Servomotors.pdf
+  sha256: d673579158625e6d7907ade5d7fc1cdd95bedc6b1905b66e46e09e0a49e20a1d
+  twin_doc_id: R911347580
+  source: Bosch Rexroth media directory, search for document number R911347581
+- doc_id: R911410076
+  title: MS2S synchronous servo motors
+  publisher: Bosch Rexroth AG
+  family: servomotor
+  product: MS2S
+  doc_type: operating_instructions
+  language: de
+  edition: '02'
+  pages: 58
+  file: BoschRexroth_DE_R911410076_MS2S_Servomotoren.pdf
+  sha256: 2476e8efbb307534de7289824edd55f2875b33c36d7a18a2753b4c18235c3b59
+  twin_doc_id: R911410077
+  source: Bosch Rexroth media directory, search for document number R911410076
+- doc_id: R911410077
+  title: MS2S synchronous servo motors
+  publisher: Bosch Rexroth AG
+  family: servomotor
+  product: MS2S
+  doc_type: operating_instructions
+  language: en
+  edition: '02'
+  pages: 56
+  file: BoschRexroth_EN_R911410077_MS2S_Servomotors.pdf
+  sha256: 39cd59ba43bdf3dc1454e8c8f1ee7675b9c36a6f42082b711bbbf5d02e342efc
+  twin_doc_id: R911410076
+  source: Bosch Rexroth media directory, search for document number R911410077

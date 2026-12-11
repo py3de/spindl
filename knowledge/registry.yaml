@@ -1,0 +1,35 @@
+# Asset registry: which components each CNC machine uses.
+#
+# DEMO ASSUMPTION. The Bosch CNC_Machining dataset does not say which motors, drives or pneumatics are
+# built into machines M01-M03. This mapping is invented so that machine data (part C) and manual knowledge
+# (part B) can be joined; in a real plant it would come from the asset-management system (e.g. SAP PM).
+# Every asset is loaded with assumption = TRUE and the app shows that label.
+machines:
+  - machine_id: M01
+    machine_type: cnc_milling
+    description: Brownfield CNC milling machine 1 (Bosch CNC_Machining dataset)
+  - machine_id: M02
+    machine_type: cnc_milling
+    description: Brownfield CNC milling machine 2 (Bosch CNC_Machining dataset)
+  - machine_id: M03
+    machine_type: cnc_milling
+    description: Brownfield CNC milling machine 3 (Bosch CNC_Machining dataset)
+
+assets:
+  # spindles: MS2N servo motors on HCS04 drives
+  - {asset_id: M01-SPINDLE-MOTOR, machine_id: M01, role: spindle_motor, product: MS2N, doc_ids: [R911347581, R911347580]}
+  - {asset_id: M01-SPINDLE-DRIVE, machine_id: M01, role: drive, product: HCS04, doc_ids: [R911339032, R911339031]}
+  - {asset_id: M02-SPINDLE-MOTOR, machine_id: M02, role: spindle_motor, product: MS2N, doc_ids: [R911347581, R911347580]}
+  - {asset_id: M02-SPINDLE-DRIVE, machine_id: M02, role: drive, product: HCS04, doc_ids: [R911339032, R911339031]}
+  # M03 is the newer machine: distributed KSM02 servo drives with integrated motors
+  - {asset_id: M03-SPINDLE-MOTOR, machine_id: M03, role: spindle_motor, product: MS2N, doc_ids: [R911347581, R911347580]}
+  - {asset_id: M03-AXIS-DRIVES, machine_id: M03, role: axis_drive, product: KSM02, doc_ids: [R911339106, R911339105]}
+  # feed axes: MS2S motors on compact HCS01 drives (M01, M02)
+  - {asset_id: M01-AXIS-MOTORS, machine_id: M01, role: axis_motor, product: MS2S, doc_ids: [R911410077, R911410076]}
+  - {asset_id: M01-AXIS-DRIVES, machine_id: M01, role: axis_drive, product: HCS01, doc_ids: [R911339012, R911339011]}
+  - {asset_id: M02-AXIS-MOTORS, machine_id: M02, role: axis_motor, product: MS2S, doc_ids: [R911410077, R911410076]}
+  - {asset_id: M02-AXIS-DRIVES, machine_id: M02, role: axis_drive, product: HCS01, doc_ids: [R911339012, R911339011]}
+  # workpiece clamping: AVENTICS valve system with electronic pressure regulator
+  - {asset_id: M01-CLAMPING, machine_id: M01, role: pneumatics, product: AV03-AV05, doc_ids: [R412018507, R412018148]}
+  - {asset_id: M02-CLAMPING, machine_id: M02, role: pneumatics, product: AV-EP, doc_ids: [R414007537]}
+  - {asset_id: M03-CLAMPING, machine_id: M03, role: pneumatics, product: AV-EP, doc_ids: [R414007537]}

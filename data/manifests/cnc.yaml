@@ -1,0 +1,16 @@
+description: >-
+  Machine data used by Spindl part C: real vibration recordings from three brownfield CNC milling machines,
+  published by Bosch Research. Downloaded by `python -m pipelines.c_machine.download`; the commit and file
+  checksums of the first download are written to data/manifests/cnc.lock.json so later runs can be verified.
+dataset: CNC Machining (Bosch Research)
+repository: https://github.com/boschresearch/CNC_Machining
+data_folder: data
+license: CC BY 4.0 (data), BSD-3-Clause (code)
+citation: >-
+  Tnani, Mohamed-Ali; Feil, Michael; Diepold, Klaus. Smart Data Collection System for Brownfield CNC Milling
+  Machines: A New Benchmark Dataset for Data-Driven Machine Monitoring. Procedia CIRP 2022, 107, 131-136.
+  https://doi.org/10.1016/j.procir.2022.04.022
+layout: data/<machine M01..M03>/<process OP00..OP14>/<label good|bad>/<machine>_<Mon>_<Year>_<process>_<nnn>.h5
+sampling_rate_hz: 2000
+channels: [x, y, z]          # tri-axial accelerometer (Bosch CISS), dataset key "vibration_data"
+period: 2018-10 .. 2021-08   # six timeframes of six months each

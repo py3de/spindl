@@ -1,0 +1,18 @@
+"""All file locations in one place. SPINDL_HOME overrides the project root (used by tests)."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+ROOT = Path(os.getenv("SPINDL_HOME", Path(__file__).resolve().parent.parent))
+DATA = ROOT / "data"
+RAW = DATA / "raw"
+RAW_MANUALS = RAW / "manuals"
+RAW_CNC = RAW / "cnc"
+INTERIM = DATA / "interim"
+MANIFESTS = DATA / "manifests"
+KNOWLEDGE = ROOT / "knowledge"
+SCHEMA = KNOWLEDGE / "schema.sql"
+REGISTRY = KNOWLEDGE / "registry.yaml"
+CATALOG = KNOWLEDGE / "catalog.yaml"
+DB = Path(os.getenv("SPINDL_DB", KNOWLEDGE / "spindl.duckdb"))
