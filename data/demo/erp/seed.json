@@ -1,0 +1,381 @@
+{
+ "_note": "SYNTHETIC DEMO DATA - generated for the Spindl portfolio project, not a real plant document.",
+ "assets": [
+  {
+   "id": "M01-SPINDLE-MOTOR",
+   "machine_id": "M01",
+   "product": "MS2N",
+   "role": "spindle_motor",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M01-SPINDLE-DRIVE",
+   "machine_id": "M01",
+   "product": "HCS04",
+   "role": "drive",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M02-SPINDLE-MOTOR",
+   "machine_id": "M02",
+   "product": "MS2N",
+   "role": "spindle_motor",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M02-SPINDLE-DRIVE",
+   "machine_id": "M02",
+   "product": "HCS04",
+   "role": "drive",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M03-SPINDLE-MOTOR",
+   "machine_id": "M03",
+   "product": "MS2N",
+   "role": "spindle_motor",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M03-AXIS-DRIVES",
+   "machine_id": "M03",
+   "product": "KSM02",
+   "role": "axis_drive",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M01-AXIS-MOTORS",
+   "machine_id": "M01",
+   "product": "MS2S",
+   "role": "axis_motor",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M01-AXIS-DRIVES",
+   "machine_id": "M01",
+   "product": "HCS01",
+   "role": "axis_drive",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M02-AXIS-MOTORS",
+   "machine_id": "M02",
+   "product": "MS2S",
+   "role": "axis_motor",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M02-AXIS-DRIVES",
+   "machine_id": "M02",
+   "product": "HCS01",
+   "role": "axis_drive",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M01-CLAMPING",
+   "machine_id": "M01",
+   "product": "AV03-AV05",
+   "role": "pneumatics",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M02-CLAMPING",
+   "machine_id": "M02",
+   "product": "AV-EP",
+   "role": "pneumatics",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "M03-CLAMPING",
+   "machine_id": "M03",
+   "product": "AV-EP",
+   "role": "pneumatics",
+   "status": "in_service",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  }
+ ],
+ "work_orders": [
+  {
+   "id": "WO-0001",
+   "asset_id": "M03-CLAMPING",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-01-06",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0002",
+   "asset_id": "M02-SPINDLE-DRIVE",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-01-20",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0003",
+   "asset_id": "M02-SPINDLE-MOTOR",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-02-08",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0004",
+   "asset_id": "M01-AXIS-MOTORS",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-02-16",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0005",
+   "asset_id": "M01-CLAMPING",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-02-18",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0006",
+   "asset_id": "M01-SPINDLE-MOTOR",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-03-06",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0007",
+   "asset_id": "M03-AXIS-DRIVES",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-03-13",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0008",
+   "asset_id": "M02-SPINDLE-MOTOR",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-04-02",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0009",
+   "asset_id": "M02-AXIS-MOTORS",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-04-08",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0010",
+   "asset_id": "M01-SPINDLE-DRIVE",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-05-07",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0011",
+   "asset_id": "M03-SPINDLE-MOTOR",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-05-12",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0012",
+   "asset_id": "M02-SPINDLE-DRIVE",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-05-21",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0013",
+   "asset_id": "M01-SPINDLE-DRIVE",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-05-24",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0014",
+   "asset_id": "M01-AXIS-DRIVES",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-06-01",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0015",
+   "asset_id": "M01-AXIS-MOTORS",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-06-03",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0016",
+   "asset_id": "M02-SPINDLE-DRIVE",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-06-08",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0017",
+   "asset_id": "M03-CLAMPING",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-06-21",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0018",
+   "asset_id": "M01-CLAMPING",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-06-23",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0019",
+   "asset_id": "M01-AXIS-MOTORS",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-07-03",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0020",
+   "asset_id": "M01-AXIS-MOTORS",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-07-11",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0021",
+   "asset_id": "M02-AXIS-MOTORS",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-07-26",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0022",
+   "asset_id": "M01-SPINDLE-DRIVE",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-08-08",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0023",
+   "asset_id": "M02-SPINDLE-DRIVE",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-08-16",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0024",
+   "asset_id": "M03-AXIS-DRIVES",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-08-31",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0025",
+   "asset_id": "M02-AXIS-DRIVES",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-09-09",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0026",
+   "asset_id": "M02-AXIS-MOTORS",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-09-26",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0027",
+   "asset_id": "M01-SPINDLE-DRIVE",
+   "type": "corrective",
+   "status": "closed",
+   "opened": "2025-10-08",
+   "work_instruction": null,
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0028",
+   "asset_id": "M03-SPINDLE-MOTOR",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-10-14",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0029",
+   "asset_id": "M02-SPINDLE-MOTOR",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-10-31",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  },
+  {
+   "id": "WO-0030",
+   "asset_id": "M03-AXIS-DRIVES",
+   "type": "preventive",
+   "status": "closed",
+   "opened": "2025-11-04",
+   "work_instruction": "WI-003",
+   "updated_at": "2026-12-01T08:00:00.000000Z"
+  }
+ ]
+}

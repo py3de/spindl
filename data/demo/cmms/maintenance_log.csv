@@ -1,0 +1,62 @@
+# SYNTHETIC DEMO DATA - generated for the Spindl portfolio project, not a real plant document.
+event_id,date,machine_id,asset_id,type,description,downtime_min,technician_id
+EV-00001,2025-01-06,M03,M03-CLAMPING,preventive,Cleaning per work instruction,30,T-01
+EV-00002,2025-01-13,M01,M01-AXIS-MOTORS,inspection,"Visual inspection, no findings",0,T-04
+EV-00003,2025-01-20,M02,M02-SPINDLE-DRIVE,preventive,Cleaning per work instruction,90,T-08
+EV-00004,2025-01-24,M03,M03-SPINDLE-MOTOR,inspection,"Visual inspection, no findings",0,T-05
+EV-00005,2025-02-01,M02,M02-AXIS-DRIVES,inspection,"Visual inspection, no findings",0,T-04
+EV-00006,2025-02-05,M02,M02-AXIS-MOTORS,inspection,"Visual inspection, no findings",0,T-01
+EV-00007,2025-02-08,M02,M02-SPINDLE-MOTOR,preventive,Cleaning per work instruction,90,T-02
+EV-00008,2025-02-16,M01,M01-AXIS-MOTORS,preventive,Cleaning per work instruction,90,T-05
+EV-00009,2025-02-18,M01,M01-CLAMPING,preventive,Cleaning per work instruction,180,T-05
+EV-00010,2025-02-25,M01,M01-SPINDLE-DRIVE,inspection,"Visual inspection, no findings",0,T-03
+EV-00011,2025-03-06,M01,M01-SPINDLE-MOTOR,corrective,"Unplanned stop, component checked and reset",45,T-03
+EV-00012,2025-03-09,M01,M01-CLAMPING,inspection,"Visual inspection, no findings",0,T-04
+EV-00013,2025-03-13,M03,M03-AXIS-DRIVES,preventive,Cleaning per work instruction,180,T-01
+EV-00014,2025-03-20,M01,M01-AXIS-DRIVES,inspection,"Visual inspection, no findings",0,T-06
+EV-00015,2025-03-26,M02,M02-SPINDLE-DRIVE,inspection,"Visual inspection, no findings",0,T-02
+EV-00016,2025-03-29,M02,M02-CLAMPING,inspection,"Visual inspection, no findings",0,T-02
+EV-00017,2025-04-02,M02,M02-SPINDLE-MOTOR,preventive,Cleaning per work instruction,180,T-03
+EV-00018,2025-04-08,M02,M02-AXIS-MOTORS,corrective,"Unplanned stop, component checked and reset",90,T-04
+EV-00019,2025-04-13,M02,M02-CLAMPING,inspection,"Visual inspection, no findings",0,T-06
+EV-00020,2025-04-22,M02,M02-AXIS-MOTORS,inspection,"Visual inspection, no findings",0,T-04
+EV-00021,2025-04-27,M01,M01-SPINDLE-DRIVE,inspection,"Visual inspection, no findings",0,T-04
+EV-00022,2025-05-02,M01,M01-SPINDLE-MOTOR,inspection,"Visual inspection, no findings",0,T-01
+EV-00023,2025-05-07,M01,M01-SPINDLE-DRIVE,corrective,"Unplanned stop, component checked and reset",45,T-02
+EV-00024,2025-05-12,M03,M03-SPINDLE-MOTOR,preventive,Cleaning per work instruction,30,T-03
+EV-00025,2025-05-21,M02,M02-SPINDLE-DRIVE,preventive,Cleaning per work instruction,90,T-04
+EV-00026,2025-05-24,M01,M01-SPINDLE-DRIVE,preventive,Cleaning per work instruction,45,T-07
+EV-00027,2025-06-01,M01,M01-AXIS-DRIVES,corrective,"Unplanned stop, component checked and reset",15,T-02
+EV-00028,2025-06-03,M01,M01-AXIS-MOTORS,preventive,Cleaning per work instruction,15,T-04
+EV-00029,2025-06-08,M02,M02-SPINDLE-DRIVE,preventive,Cleaning per work instruction,30,T-07
+EV-00030,2025-06-12,M03,M03-SPINDLE-MOTOR,inspection,"Visual inspection, no findings",0,T-02
+EV-00031,2025-06-21,M03,M03-CLAMPING,corrective,"Unplanned stop, component checked and reset",180,T-02
+EV-00032,2025-06-23,M01,M01-CLAMPING,corrective,"Unplanned stop, component checked and reset",15,T-02
+EV-00033,2025-06-28,M02,M02-SPINDLE-MOTOR,inspection,"Visual inspection, no findings",0,T-08
+EV-00034,2025-07-03,M01,M01-AXIS-MOTORS,corrective,"Unplanned stop, component checked and reset",30,T-07
+EV-00035,2025-07-05,M01,M01-AXIS-MOTORS,inspection,"Visual inspection, no findings",0,T-08
+EV-00036,2025-07-11,M01,M01-AXIS-MOTORS,preventive,Cleaning per work instruction,180,T-08
+EV-00037,2025-07-15,M02,M02-SPINDLE-DRIVE,inspection,"Visual inspection, no findings",0,T-01
+EV-00038,2025-07-17,M02,M02-CLAMPING,inspection,"Visual inspection, no findings",0,T-01
+EV-00039,2025-07-26,M02,M02-AXIS-MOTORS,corrective,"Unplanned stop, component checked and reset",180,T-03
+EV-00040,2025-07-28,M02,M02-AXIS-MOTORS,inspection,"Visual inspection, no findings",0,T-03
+EV-00041,2025-07-31,M02,M02-AXIS-DRIVES,inspection,"Visual inspection, no findings",0,T-04
+EV-00042,2025-08-08,M01,M01-SPINDLE-DRIVE,corrective,"Unplanned stop, component checked and reset",180,T-04
+EV-00043,2025-08-10,M02,M02-AXIS-DRIVES,inspection,"Visual inspection, no findings",0,T-06
+EV-00044,2025-08-16,M02,M02-SPINDLE-DRIVE,preventive,Cleaning per work instruction,45,T-04
+EV-00045,2025-08-22,M01,M01-AXIS-MOTORS,inspection,"Visual inspection, no findings",0,T-05
+EV-00046,2025-08-31,M03,M03-AXIS-DRIVES,corrective,"Unplanned stop, component checked and reset",15,T-01
+EV-00047,2025-09-09,M02,M02-AXIS-DRIVES,corrective,"Unplanned stop, component checked and reset",15,T-02
+EV-00048,2025-09-14,M02,M02-AXIS-MOTORS,inspection,"Visual inspection, no findings",0,T-06
+EV-00049,2025-09-17,M02,M02-SPINDLE-DRIVE,inspection,"Visual inspection, no findings",0,T-03
+EV-00050,2025-09-26,M02,M02-AXIS-MOTORS,preventive,Cleaning per work instruction,180,T-01
+EV-00051,2025-10-02,M01,M01-CLAMPING,inspection,"Visual inspection, no findings",0,T-03
+EV-00052,2025-10-08,M01,M01-SPINDLE-DRIVE,corrective,"Unplanned stop, component checked and reset",180,T-03
+EV-00053,2025-10-14,M03,M03-SPINDLE-MOTOR,preventive,Cleaning per work instruction,45,T-04
+EV-00054,2025-10-20,M02,M02-AXIS-MOTORS,inspection,"Visual inspection, no findings",0,T-01
+EV-00055,2025-10-23,M01,M01-CLAMPING,inspection,"Visual inspection, no findings",0,T-05
+EV-00056,2025-10-25,M01,M01-SPINDLE-MOTOR,inspection,"Visual inspection, no findings",0,T-03
+EV-00057,2025-10-31,M02,M02-SPINDLE-MOTOR,preventive,Cleaning per work instruction,180,T-07
+EV-00058,2025-11-02,M01,M01-SPINDLE-DRIVE,inspection,"Visual inspection, no findings",0,T-03
+EV-00059,2025-11-04,M03,M03-AXIS-DRIVES,preventive,Cleaning per work instruction,30,T-07
+EV-00060,2025-11-08,M01,M01-SPINDLE-MOTOR,inspection,"Visual inspection, no findings",0,T-01

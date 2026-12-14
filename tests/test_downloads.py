@@ -60,13 +60,11 @@ def test_parse_run_rejects_bad_names(bad):
         parse_run(Path(bad))
 
 
-
 def test_lock_paths_use_forward_slashes():
     """The lock file must be identical on Windows and Linux."""
     import json
     lock = json.loads((paths.ROOT / "data/manifests/cnc.lock.json").read_text())
     assert all("\\" not in f["path"] for f in lock["files"])
-
 
 
 def test_scan_writes_posix_paths(tmp_path):
@@ -75,5 +73,3 @@ def test_scan_writes_posix_paths(tmp_path):
     run.parent.mkdir(parents=True)
     run.write_bytes(b"x")
     assert cnc.scan(tmp_path)[0]["path"] == "M01/OP00/good/M01_Aug_2019_OP00_000.h5"
-    
-    
