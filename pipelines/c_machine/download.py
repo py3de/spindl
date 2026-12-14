@@ -36,7 +36,7 @@ def scan(data_dir: Path) -> list[dict]:
     files = []
     for f in sorted(data_dir.rglob("*.h5")):
         r = parse_run(f)
-        files.append({"path": str(f.relative_to(data_dir)), "sha256": sha256_file(f), "bytes": f.stat().st_size,
+        files.append({"path": f.relative_to(data_dir).as_posix(), "sha256": sha256_file(f), "bytes": f.stat().st_size,
                       "machine": r.machine_id, "label": r.label})
     return files
 
