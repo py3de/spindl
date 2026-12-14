@@ -23,3 +23,14 @@ jobs:
         run: pytest -q
       - name: Build the knowledge base from the manifests
         run: python -m spindl.store build
+      - name: Ingest the demo sources end to end (mock ERP included)
+        run: |
+          python -m services.mock_erp &
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8070/health && break; sleep 0.5; done
+          for s in work_instructions spare_parts shared_drive maintenance_log erp_plm; do
+            python -m spindl.ingest run --source $s
+          done
+          python -m spindl.ingest run --source erp_plm   # second run must be incremental
+          python -m spindl.ingest dedup
+          python -m spindl.ingest status
+          python -m spindl.ingest verify

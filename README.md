@@ -72,13 +72,66 @@ python -m spindl.store build
 python -m spindl.store info
 ```
 
+## Phase 0: enterprise data foundation
+
+Before any RAG, every source goes through one ingestion layer, the same way a plant's documents, APIs and
+databases would. Block 1 (sources and raw data) is built; governance, versioning, quality gate and the
+metadata model follow in blocks 2 and 3.
+
+```
+ Documents (PDF, DOCX, XLSX, HTML)   APIs (REST/JSON)   Databases (CSV export, HDF5)
+                 \                          |                      /
+        source catalog (knowledge/sources.yaml): kind, format, owner, licence, refresh, synthetic
+                                            |
+        connectors: folder | web (robots.txt, ETag) | rest (paging, cursor) | git_files (pinned)
+                                            |
+        sync engine: format check by bytes -> new / changed / unchanged / deleted -> audit events
+                                            |
+        raw / bronze store: content-addressed (SHA-256), write-once, read-only, verifiable
+                                            |
+        deduplication: exact (same hash) + near-duplicates (MinHash over word 5-grams)
+```
+
+| # | Capability | How |
+|---|---|---|
+| 0.1 | Source inventory | 8 sources in one validated catalog; owner, licence and `synthetic` are mandatory |
+| 0.2 | Multi-source ingestion | PDF, DOCX, XLSX, HTML, CSV, REST/JSON and HDF5 through four connectors; incremental via file hints, git blob IDs, ETags and `updated_since` cursors |
+| 0.3 | Raw / immutable layer | objects named by their SHA-256, written once and made read-only; old versions stay; `verify` re-hashes everything; the 952 MB CNC dataset is registered by reference, not copied |
+| 0.9 | Deduplication | exact duplicates are stored once by design; near-duplicates (e.g. revision A vs B) are flagged above a similarity of 0.7, never deleted |
+
+Formats are checked from the bytes, not the file name: a video saved as `.pdf` is rejected at the door.
+One failing file or page fails that item, not the run; an unreachable source is recorded as `unavailable`.
+
+**Demo sources.** The real sources (manuals, vendor pages, CNC data) don't cover every enterprise format, so
+`data/demo/` adds work instructions (DOCX), a spare-parts list (XLSX), a CMMS export (CSV), a shared drive with
+copies, and a mock ERP/PLM REST API (`services/mock_erp`). All of it is **synthetic**, says so in every file,
+and is marked `synthetic: true` in the catalog.
+
+```powershell
+python -m services.mock_erp                         # second terminal: mock ERP on http://127.0.0.1:8070/docs
+python -m spindl.ingest sources                     # catalog and reachability
+python -m spindl.ingest run --all                   # ingest everything (or --source X, or --due)
+python -m spindl.ingest dedup                       # exact and near-duplicates
+python -m spindl.ingest status                      # items, volume and last run per source
+python -m spindl.ingest history --source erp_plm    # audit trail
+python -m spindl.ingest verify                      # re-hash the raw store
+```
+
+Try incremental sync: change a work order in the mock ERP (`PATCH /api/v1/work-orders/WO-0003` in its
+`/docs` page), run `--source erp_plm` again, and only that record is transferred. Schedule `run --due` with
+cron or the Windows Task Scheduler to refresh each source at the interval set in the catalog.
+
 ## Repository layout
 
 ```
 spindl/                  shared code: paths, manifests, knowledge-base store
+spindl/ingest/           Phase 0: source catalog, connectors, sync engine, raw store, deduplication
+services/mock_erp/       mock ERP/PLM REST API serving the synthetic demo records
+scripts/                 make_demo_data.py regenerates data/demo/
 pipelines/b_documents/   part B: download (checksum-verified), later parse / extract / validate
 pipelines/c_machine/     part C: download (pinned commit), run naming, later features
-knowledge/               schema.sql, catalog.yaml (semantic layer), registry.yaml (assets)
+knowledge/               schema.sql, catalog.yaml (semantic layer), registry.yaml (assets), sources.yaml
+data/demo/               synthetic demo sources (DOCX, XLSX, CSV, ERP seed), committed
 data/manifests/          manuals.yaml, cnc.yaml, cnc.lock.json
 tests/                   pytest; CI runs them on every push
 ```
@@ -90,7 +143,7 @@ German. The agent searches it before writing SQL; a test makes sure no column is
 
 | Phase | Content | Done when |
 |---|---|---|
-| **0. Foundation** ✅ | schema, catalog, registry, verified downloads, CI | knowledge base builds in CI |
+| **0. Data foundation** | schema, catalog, registry, verified downloads, CI ✅; block 1: sources, ingestion, raw store, dedup ✅; block 2: provenance, versioning, classification, PII; block 3: quality gate, metadata model | every source ingested, governed and quality-checked in CI |
 | 1. B core | parsing, technical-data and fault extraction, validation, gold set | precision/recall measured on MS2N, MS2S, HCS01 (DE + EN) |
 | 2. B complete | LLM extraction of maintenance rules and safety, review app, all manuals | maintenance plan per asset |
 | 3. C core | vibration features, checked SQL, gold questions | execution accuracy measured |

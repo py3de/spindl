@@ -1,6 +1,8 @@
 # source data: copyrighted manuals and the large CNC dataset are never committed
 data/raw/
 data/interim/
+# raw / bronze layer: copies of the sources plus its catalog, rebuilt by `python -m spindl.ingest run --all`
+data/bronze/
 # build product, rebuilt by `python -m spindl.store build`
 knowledge/*.duckdb
 knowledge/*.duckdb.wal
