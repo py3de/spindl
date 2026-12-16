@@ -60,10 +60,13 @@ def test_catalog_is_valid_and_covers_all_formats():
 
 
 @pytest.mark.parametrize("change,msg", [({"kind": "email"}, "kind"), ({"synthetic": None}, "synthetic"),
-                                        ({"format": "mp4"}, "format"), ({"owner": ""}, "owner")])
+                                        ({"format": "mp4"}, "format"), ({"owner": ""}, "owner"),
+                                        ({"classification": "secret"}, "classification"),
+                                        ({"retention_days": -5}, "retention_days")])
 def test_catalog_rejects_incomplete_entries(change, msg):
     d = {"source_id": "x", "name": "x", "kind": "documents", "format": "pdf", "connector": "folder",
-         "owner": "o", "licence": "l", "synthetic": False, "refresh": "daily", "storage": "copy"}
+         "owner": "o", "licence": "l", "synthetic": False, "refresh": "daily", "storage": "copy",
+         "classification": "internal", "retention_days": None}
     d.update(change)
     if change.get("synthetic", 1) is None:
         del d["synthetic"]

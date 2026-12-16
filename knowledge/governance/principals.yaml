@@ -1,0 +1,47 @@
+# Demo principals (SYNTHETIC): one or two users per role, with the attributes access decisions use.
+# In a company these come from the identity provider (e.g. Entra ID groups and HR attributes), not from a file.
+
+principals:
+  - id: tech-m01-m02
+    role: technician
+    machines: [M01, M02]
+    plants: [DEMO-PLANT-1]
+
+  - id: tech-m03
+    role: technician
+    machines: [M03]
+    plants: [DEMO-PLANT-1]
+
+  - id: planner
+    role: maintenance_planner
+    plants: [DEMO-PLANT-1]
+
+  - id: engineer
+    role: maintenance_engineer
+    plants: [DEMO-PLANT-1]
+
+  - id: partner-pneumatics
+    role: external_partner
+    company: Pneumatics service partner (demo)
+    assets: [M01-CLAMPING, M02-CLAMPING, M03-CLAMPING]
+    plants: [DEMO-PLANT-1]
+
+  - id: owner-maintenance
+    role: data_owner
+    owns: [work_instructions, engineering_reports, spare_parts, shared_drive, maintenance_log]
+    plants: [DEMO-PLANT-1]
+
+  - id: owner-plant-it
+    role: data_owner
+    owns: [erp_plm, cnc_vibration, manuals, vendor_pages]
+    plants: [DEMO-PLANT-1]
+
+  - id: steward
+    role: data_steward
+    plants: [DEMO-PLANT-1]
+
+  - id: privacy
+    role: privacy_officer
+
+  - id: admin
+    role: platform_admin

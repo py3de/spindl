@@ -11,15 +11,14 @@ redundant copy or two versions of one document is decided later, by versioning (
 """
 from __future__ import annotations
 
-import csv
 import hashlib
-import io
 import re
-from html.parser import HTMLParser
 
 import numpy as np
 
 from .bronze import RawStore, utcnow
+from .text import TEXT_TYPES
+from .text import extract_text as _extract
 
 N_PERM = 128
 SHINGLE = 5
@@ -27,55 +26,11 @@ _PRIME = (1 << 31) - 1  # Mersenne prime; a*h + b stays below 2^63, so uint64 ar
 _rng = np.random.default_rng(20261214)  # fixed seed: signatures are comparable across runs
 _A = _rng.integers(1, _PRIME, N_PERM, dtype=np.uint64)[:, None]
 _B = _rng.integers(0, _PRIME, N_PERM, dtype=np.uint64)[:, None]
-TEXT_TYPES = {"pdf", "docx", "xlsx", "html", "csv", "json"}
-
-
-class _HTMLText(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.parts, self._skip = [], 0
-
-    def handle_starttag(self, tag, attrs):
-        if tag in ("script", "style", "noscript"):
-            self._skip += 1
-
-    def handle_endtag(self, tag):
-        if tag in ("script", "style", "noscript") and self._skip:
-            self._skip -= 1
-
-    def handle_data(self, data):
-        if not self._skip:
-            self.parts.append(data)
 
 
 def extract_text(data: bytes, media: str, max_pdf_pages: int = 40) -> str:
-    """Plain text good enough for fingerprinting (not the document-intelligence parsing of Phase 1)."""
-    if media == "pdf":
-        import pypdfium2 as pdfium  # ~25x faster than pypdf on these manuals
-        pdf = pdfium.PdfDocument(data)
-        try:
-            return "\n".join(pdf[i].get_textpage().get_text_range() for i in range(min(max_pdf_pages, len(pdf))))
-        finally:
-            pdf.close()
-    if media == "docx":
-        from docx import Document
-        doc = Document(io.BytesIO(data))
-        cells = [c.text for t in doc.tables for row in t.rows for c in row.cells]
-        return "\n".join([p.text for p in doc.paragraphs] + cells)
-    if media == "xlsx":
-        from openpyxl import load_workbook
-        wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-        return "\n".join(" ".join("" if v is None else str(v) for v in row)
-                         for ws in wb.worksheets for row in ws.iter_rows(values_only=True))
-    if media == "html":
-        p = _HTMLText()
-        p.feed(data.decode("utf-8", errors="replace"))
-        return " ".join(p.parts)
-    if media == "csv":
-        return "\n".join(" ".join(r) for r in csv.reader(io.StringIO(data.decode("utf-8", errors="replace"))))
-    if media == "json":
-        return data.decode("utf-8", errors="replace")
-    return ""
+    """Plain text for fingerprinting; the first 40 pages are plenty to tell PDFs apart."""
+    return _extract(data, media, max_pages=max_pdf_pages)
 
 
 def shingles(text: str, k: int = SHINGLE) -> set[str]:

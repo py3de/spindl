@@ -11,7 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,10 +27,20 @@ jobs:
         run: |
           python -m services.mock_erp &
           for i in $(seq 1 20); do curl -sf http://127.0.0.1:8070/health && break; sleep 0.5; done
-          for s in work_instructions spare_parts shared_drive maintenance_log erp_plm; do
+          for s in work_instructions engineering_reports spare_parts shared_drive maintenance_log erp_plm; do
             python -m spindl.ingest run --source $s
           done
           python -m spindl.ingest run --source erp_plm   # second run must be incremental
           python -m spindl.ingest dedup
           python -m spindl.ingest status
           python -m spindl.ingest verify
+      - name: Govern the demo sources (classification, personal data, versions, access)
+        run: |
+          python -m spindl.govern run
+          python -m spindl.govern run        # second run must read nothing new
+          python -m spindl.govern report
+          python -m spindl.govern matrix
+          python -m spindl.govern pii
+          python -m spindl.govern versions
+          python -m spindl.govern lineage WI-003
+          python -m spindl.govern retention --as-of 2030-01-01

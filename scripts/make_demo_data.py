@@ -42,7 +42,7 @@ INSTRUCTIONS = [
             "Check the cable routing for kinks and chafing along the drag chain.",
             "Record findings in the CMMS with the asset ID; replace damaged cables per the motor manual.",
         ],
-        "author": "Erika Mustermann, maintenance engineering, +49 711 555 0100",
+        "author": "Erika Mustermann, maintenance engineering, Tel. +49 711 555 0100",
     },
     {
         "id": "WI-002", "rev": "A", "file": "WI-002_av03_valve_exchange.docx",
@@ -56,7 +56,7 @@ INSTRUCTIONS = [
             "Fit the new valve with the seal and tighten the screws to the torque in the instructions.",
             "Restore air and power, run a clamping cycle and check for leaks.",
         ],
-        "author": "Erika Mustermann, maintenance engineering, +49 711 555 0100",
+        "author": "Erika Mustermann, maintenance engineering, Tel. +49 711 555 0100",
     },
     {
         "id": "WI-003", "rev": "A", "file": "WI-003_drive_fan_cleaning_revA.docx",
@@ -70,7 +70,7 @@ INSTRUCTIONS = [
             "Check that the fans turn freely; replace noisy or blocked fans.",
             "Close the cabinet and record the cleaning in the CMMS.",
         ],
-        "author": "Erika Mustermann, maintenance engineering, +49 711 555 0100",
+        "author": "Erika Mustermann, maintenance engineering, Tel. +49 711 555 0100",
     },
 ]
 # Revision B of WI-003: one added step. A near-duplicate of rev A on purpose (dedup and, later, versioning).
@@ -98,6 +98,56 @@ def write_instruction(wi: dict, path: Path) -> None:
     for s in wi["steps"]:
         doc.add_paragraph(s, style="List Number")
     doc.save(path)
+
+
+REPORT = {
+    "id": "RCA-2025-014", "rev": "A", "file": "RCA-2025-014_spindle_cable_damage_M02.docx",
+    "title": "Root cause analysis: repeated spindle stops on machine M02",
+    "classification": "Confidential",
+    "author": "Max Mustermann, reliability engineering, Tel. +49 711 555 0123",
+    "summary": [
+        "Machine M02 stopped three times within two weeks with a spindle drive fault (asset M02-SPINDLE-DRIVE).",
+        "Inspection found chafing on the spindle motor power cable in the drag chain (asset M02-SPINDLE-MOTOR).",
+        "Root cause: the cable was routed outside its guide after a previous repair.",
+        "Actions: re-route and replace the cable per WI-001, add a cable-routing check to the preventive plan.",
+    ],
+}
+
+# Freelance service technicians (sole traders): names, contact data and bank details, so the shared drive
+# holds one file with sensitive personal data. The IBANs are the published documentation examples.
+CONTRACTORS = [
+    ("Otto Normalverbraucher", "otto.normal@example.org", "+49 711 555 0141", "DE89 3704 0044 0532 0130 00"),
+    ("Lieschen Müller", "lieschen.mueller@example.org", "+49 711 555 0142", "DE02 1203 0000 0000 2020 51"),
+    ("John Doe", "john.doe@example.net", "+43 1 555 0143", "AT61 1904 3002 3457 3201"),
+]
+
+
+def write_report(r: dict, path: Path) -> None:
+    doc = Document()
+    doc.core_properties.author = "Spindl demo generator"
+    doc.core_properties.title = f"{r['id']} rev {r['rev']} - {r['title']}"
+    doc.core_properties.created = doc.core_properties.modified = FIXED.replace(tzinfo=None)
+    doc.add_paragraph(BANNER)
+    doc.add_paragraph(f"Classification: {r['classification']}")
+    doc.add_heading(f"{r['id']} - {r['title']}", level=1)
+    doc.add_paragraph(f"Author: {r['author']}")
+    doc.add_heading("Findings", level=2)
+    for line in r["summary"]:
+        doc.add_paragraph(line, style="List Bullet")
+    doc.save(path)
+
+
+def write_contractors(path: Path) -> None:
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "contractors"
+    ws.append([BANNER])
+    ws.append(["Name", "E-Mail", "Telefon", "IBAN", "Leistung"])
+    for name, mail, phone, iban in CONTRACTORS:
+        ws.append([name, mail, phone, iban, "Service technician, pneumatics (asset M01-CLAMPING)"])
+    wb.properties.creator = "Spindl demo generator"
+    wb.properties.created = wb.properties.modified = FIXED.replace(tzinfo=None)
+    wb.save(path)
 
 
 def write_spare_parts(assets: list[dict], path: Path, rng: random.Random) -> None:
@@ -158,10 +208,11 @@ def main() -> None:
     rng = random.Random(42)
     if DEMO.exists():
         shutil.rmtree(DEMO)
-    for sub in ["work_instructions", "spare_parts", "cmms", "erp", "shared_drive"]:
+    for sub in ["work_instructions", "engineering_reports", "spare_parts", "cmms", "erp", "shared_drive"]:
         (DEMO / sub).mkdir(parents=True)
     for wi in INSTRUCTIONS + [REV_B]:
         write_instruction(wi, DEMO / "work_instructions" / wi["file"])
+    write_report(REPORT, DEMO / "engineering_reports" / REPORT["file"])
     write_spare_parts(assets, DEMO / "spare_parts" / "spare_parts.xlsx", rng)
     events = maintenance_events(assets, rng)
     write_csv(events, DEMO / "cmms" / "maintenance_log.csv")
@@ -169,6 +220,7 @@ def main() -> None:
     # A shared drive where people saved copies under other names: exact duplicates on purpose.
     shutil.copy2(DEMO / "work_instructions" / INSTRUCTIONS[1]["file"], DEMO / "shared_drive" / "valve change (copy).docx")
     shutil.copy2(DEMO / "spare_parts" / "spare_parts.xlsx", DEMO / "shared_drive" / "Ersatzteile_final_v2.xlsx")
+    write_contractors(DEMO / "shared_drive" / "Dienstleister_Kontakte.xlsx")
     (DEMO / "README.md").write_text(
         f"# Demo sources\n\n{BANNER}\n\nRegenerate with `python scripts/make_demo_data.py`. "
         "See knowledge/sources.yaml for how each folder is catalogued.\n", encoding="utf-8")

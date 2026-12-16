@@ -1,0 +1,21 @@
+# Manual classification decisions. The only way a level is ever lowered; raising works the same way.
+# Each entry needs the item, the new level, a reason, the approving data owner and the date; the run checks
+# that the approver is a data owner of that item's source and records the decision in the audit trail.
+#
+# overrides:
+#   - item: shared_drive:Ersatzteile_final_v2.xlsx
+#     level: internal
+#     reason: Copy of the official spare-parts list; no personal data
+#     approved_by: owner-maintenance
+#     date: 2026-12-16
+
+overrides:
+  # Found by the first full scan of the manuals: the EU declaration of conformity in this manual names its two
+  # signatories. That is personal data, so the content rules raised the level to internal. The declaration is
+  # published by the vendor, so the data owner returns the level to public. The names stay marked as personal
+  # data: roles without full personal-data access still see them redacted.
+  - item: manuals:AVENTICS_EN_AV03-05_ATEX_Valve_System.pdf
+    level: public
+    reason: Signatories of a published EU declaration of conformity; the vendor document is public
+    approved_by: owner-plant-it
+    date: 2026-12-16
