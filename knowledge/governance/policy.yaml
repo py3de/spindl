@@ -1,0 +1,123 @@
+# Governance policy (Phase 0.6 and 0.7): classification rules, roles, personal-data handling, retention.
+# Policy as code: every rule here is exercised by tests/test_govern.py, and a change that breaks one fails CI.
+# Bump policy_version whenever a rule changes; every classification records the version it was made under.
+
+policy_version: "2026.12-1"
+
+# Ordered from lowest to highest. A level is never lowered automatically, only by an approved override.
+levels: [public, internal, confidential, restricted]
+
+classification:
+  # Classification stamps in the document itself. Matched per line, so the word "confidential" in running
+  # text ("treat passwords confidentially") does not count, only a stamp such as "Classification: Confidential".
+  markers:
+    - {pattern: '^\s*(classification|klassifizierung|schutzklasse|security level)\s*[:\-]\s*(strictly confidential|streng vertraulich|restricted)\b', level: restricted}
+    - {pattern: '^\s*(classification|klassifizierung|schutzklasse|security level)\s*[:\-]\s*(confidential|vertraulich)\b', level: confidential}
+    - {pattern: '^\s*(classification|klassifizierung|schutzklasse|security level)\s*[:\-]\s*(internal|intern)\b', level: internal}
+    - {pattern: '^\s*(streng vertraulich|strictly confidential)\s*$', level: restricted}
+    - {pattern: '^\s*(vertraulich|confidential)\s*$', level: confidential}
+  # Personal data raises the level: any personal data -> at least internal; sensitive data -> restricted.
+  personal_data_min_level: internal
+  sensitive_personal_data_min_level: restricted
+
+personal_data:
+  # spaCy models behind Presidio's name detection. The small models (en_core_web_sm) missed one of two
+  # signatories in a real declaration of conformity; the medium models find both. Large models work too.
+  nlp_models: {en: en_core_web_md, de: de_core_news_md}
+  # Entities detected by Presidio in free text. min_score is applied after context enhancement.
+  entities:
+    PERSON:         {min_score: 0.6,  sensitive: false, require_context: true}  # spaCy NER + context word
+    EMAIL_ADDRESS:  {min_score: 0.5,  sensitive: false}
+    PHONE_NUMBER:   {min_score: 0.6,  sensitive: false, require_context: true}  # e.g. "Tel." before it
+    IBAN_CODE:      {min_score: 0.5,  sensitive: true}    # checksum-validated
+    CREDIT_CARD:    {min_score: 0.5,  sensitive: true, require_context: true}  # Luhn-valid numbers occur in spec tables
+    EMPLOYEE_ID:    {min_score: 1.0,  sensitive: false}   # declared columns only (pseudonymous, still personal)
+  # Words that must appear near a name or number for it to count (English and German), as whole words:
+  # within 60 characters before it, and for persons also within 40 characters after it ("Jane Roe, Director"). Ambiguous words are left out on purpose, found by scanning the real manuals:
+  # "Leiter" (also: electrical conductor), "approved" (certification tables), "number" (material numbers).
+  context:
+    PERSON: [author, autor, verfasser, verfasst, erstellt von, prepared by, approved by, geprüft von,
+             freigegeben von, contact, kontakt, ansprechpartner, technician, techniker, engineer, ingenieur, name,
+             signed, unterschrift, owner, verantwortlich, responsible, herr, frau, director, direktor, manager,
+             geschäftsführer, signature, signatory]
+    PHONE_NUMBER: [phone, telephone, tel, telefon, mobile, mobil, handy, fax, contact, kontakt]
+    CREDIT_CARD: [card, karte, kreditkarte, credit, visa, mastercard, amex, payment, zahlung]
+  # Contact data of organisations is not personal data: role mailboxes (service@...) and phone numbers next to
+  # a listed organisation name or domain. A named mailbox (jane.roe@vendor.com) and a number that follows a
+  # person's name stay personal, even inside a vendor's address block.
+  organisation_contacts:
+    domains: [boschrexroth.com, boschrexroth.de, bosch.com, emerson.com, aventics.com, kassowrobots.com]
+    role_mailboxes: [info, service, support, contact, kontakt, sales, vertrieb, aventics, hotline, helpdesk]
+    names: [Bosch Rexroth, Rexroth, Emerson, AVENTICS, Kassow, Robert Bosch]
+    window_chars: 150
+  # Tables: a column whose header matches one of these patterns holds personal data in every row.
+  # Columns can also be declared per source in sources.yaml (personal_data_columns).
+  table_headers:
+    PERSON: '^(name|vorname|nachname|full name|ansprechpartner|contact person|author|autor|technician name)$'
+    EMAIL_ADDRESS: '^(e-?mail|email address|e-mail-adresse|mail)$'
+    PHONE_NUMBER: '^(phone|telephone|tel\.?|telefon|mobile|mobil|handy|telefonnummer)$'
+    IBAN_CODE: '^(iban|bankverbindung|bank account)$'
+  # Silver copies replace each finding with its entity type, e.g. <PERSON>.
+  redaction: replace
+  # Personal data is kept no longer than this, even when the source keeps its documents longer (GDPR
+  # storage limitation); after that the personal data has to be removed, the document may stay.
+  retention_days: 1095
+
+# Roles. Access is decided in this order:
+#   1. content: false           -> metadata only (operators run the platform, they do not read it)
+#   2. level                    -> deny above max_level; owned_level applies to the sources a principal owns,
+#                                  personal_data_level to items that contain personal data
+#   3. scope (not for public)   -> the item's machines / assets / plants must match the principal's;
+#                                  scope_match any = overlap is enough, all = item entirely within the scope
+#   4. personal data            -> full | redacted | deny  (owners always see their own sources in full)
+roles:
+  technician:
+    description: Repairs machines on the shop floor
+    max_level: internal
+    scope: machines
+    scope_match: any
+    personal_data: redacted
+  maintenance_planner:
+    description: Plans work orders and spare parts
+    max_level: internal
+    scope: plants
+    scope_match: any
+    personal_data: redacted
+  maintenance_engineer:
+    description: Root-cause analysis and maintenance strategy
+    max_level: confidential
+    scope: plants
+    scope_match: any
+    personal_data: redacted
+  external_partner:
+    description: Vendor or contractor service technician
+    max_level: internal
+    scope: assets
+    scope_match: all          # only documents entirely about contracted assets
+    general_documents: false  # no plant-wide internal documents without asset reference
+    personal_data: redacted
+  data_owner:
+    description: Accountable for sources, approves classification and access
+    max_level: internal
+    owned_level: restricted
+    scope: plants
+    scope_match: any
+    personal_data: redacted   # full for the sources they own
+  data_steward:
+    description: Curates content quality, versions and metadata
+    max_level: confidential
+    scope: plants
+    scope_match: any
+    personal_data: redacted
+  privacy_officer:
+    description: Data protection; reviews personal-data findings and retention
+    max_level: internal
+    personal_data_level: restricted
+    scope: none
+    personal_data: full
+  platform_admin:
+    description: Operates pipelines and connectors
+    content: false
+
+# Who may approve classification overrides (knowledge/governance/overrides.yaml).
+override_approvers: [data_owner]

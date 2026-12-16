@@ -7,12 +7,15 @@
 machines:
   - machine_id: M01
     machine_type: cnc_milling
+    plant: DEMO-PLANT-1
     description: Brownfield CNC milling machine 1 (Bosch CNC_Machining dataset)
   - machine_id: M02
     machine_type: cnc_milling
+    plant: DEMO-PLANT-1
     description: Brownfield CNC milling machine 2 (Bosch CNC_Machining dataset)
   - machine_id: M03
     machine_type: cnc_milling
+    plant: DEMO-PLANT-1
     description: Brownfield CNC milling machine 3 (Bosch CNC_Machining dataset)
 
 assets:

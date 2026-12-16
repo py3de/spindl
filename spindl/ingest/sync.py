@@ -10,6 +10,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from ..provenance import link, record_activity
 from .bronze import RawStore, utcnow
 from .catalog import Source
 from .connectors import REGISTRY, Connector, ItemRef, SourceUnavailable
@@ -75,6 +76,11 @@ class _Run:
                 last_changed = CASE WHEN ? THEN excluded.last_changed ELSE source_items.last_changed END""",
             [self.source.source_id, ref.key, ref.origin, media, sha, hint, status, detail, now, now, now, changed])
 
+    def derived(self, key: str, sha: str) -> None:
+        """Provenance: this raw object was derived from this item, by this ingest run."""
+        link(self.store.db, f"object:{sha}", f"item:{self.source.source_id}/{key}", "wasDerivedFrom",
+             self.report.run_id, utcnow())
+
     def touch(self, key: str, hint: str | None) -> None:
         self.store.db.execute("UPDATE source_items SET last_seen = ?, version_hint = coalesce(?, version_hint) "
                               "WHERE source_id = ? AND item_key = ?", [utcnow(), hint, self.source.source_id, key])
@@ -122,9 +128,11 @@ class _Run:
         if old is None or old["status"] != "active":
             self.event(ref.key, "new", sha=sha)
             self.upsert(ref, media, sha, hint, "active", changed=True)
+            self.derived(ref.key, sha)
         elif old["sha"] != sha:
             self.event(ref.key, "changed", sha=sha, prev=old["sha"])
             self.upsert(ref, media, sha, hint, "active", changed=True)
+            self.derived(ref.key, sha)
         else:
             self.touch(ref.key, hint)  # touched but identical content (e.g. file saved again)
 
@@ -155,6 +163,8 @@ def run_source(store: RawStore, source: Source, full: bool = False, connector: C
     finally:
         connector.close()
     c = report.counts
+    record_activity(store.db, report.run_id, "ingest", f"connector {source.connector} ({type(connector).__name__})",
+                    started, utcnow(), summary=report.line().strip())
     store.db.execute("INSERT INTO ingest_runs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                      [report.run_id, source.source_id, report.mode, started, utcnow(), report.status, c["seen"],
                       c["new"], c["changed"], c["unchanged"], c["deleted"], c["rejected"], c["failed"],

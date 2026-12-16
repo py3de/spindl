@@ -22,3 +22,5 @@ DEMO = DATA / "demo"
 BRONZE = Path(os.getenv("SPINDL_BRONZE", DATA / "bronze"))
 BRONZE_OBJECTS = BRONZE / "objects"
 BRONZE_DB = BRONZE / "catalog.duckdb"
+# Silver layer: governed text (extracted, personal data redacted), what Phase 1 chunks and embeds
+SILVER = Path(os.getenv("SPINDL_SILVER", DATA / "silver"))

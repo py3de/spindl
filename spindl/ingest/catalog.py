@@ -14,6 +14,7 @@ FORMATS = {"pdf", "html", "docx", "xlsx", "csv", "json", "hdf5"}
 CONNECTORS = {"folder", "web", "rest", "git_files"}
 REFRESH = {"manual": None, "hourly": timedelta(hours=1), "daily": timedelta(days=1), "weekly": timedelta(weeks=1)}
 STORAGE = {"copy", "reference"}
+LEVELS = ("public", "internal", "confidential", "restricted")  # ordered, lowest first
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,9 @@ class Source:
     synthetic: bool
     refresh: str
     storage: str
+    classification: str = "internal"
+    retention_days: int | None = None
+    personal_data_columns: dict = field(default_factory=dict, hash=False, compare=False)
     config: dict = field(default_factory=dict, hash=False, compare=False)
     notes: str | None = None
 
@@ -66,11 +70,22 @@ def _parse(d: dict) -> Source:
         problems.append(f"storage must be one of {sorted(STORAGE)}")
     if "synthetic" not in d:
         problems.append("synthetic must be stated explicitly")
+    if d.get("classification") not in LEVELS:
+        problems.append(f"classification must be one of {list(LEVELS)}")
+    if "retention_days" not in d:
+        problems.append("retention_days must be stated explicitly (null = while in use)")
+    elif d["retention_days"] is not None and (not isinstance(d["retention_days"], int) or d["retention_days"] <= 0):
+        problems.append("retention_days must be a positive number of days or null")
+    cols = d.get("personal_data_columns") or {}
+    if not isinstance(cols, dict):
+        problems.append("personal_data_columns must map column name -> entity type")
     if problems:
         raise CatalogError(f"source {d.get('source_id', '?')}: " + "; ".join(problems))
     return Source(source_id=d["source_id"], name=d["name"], kind=d["kind"], formats=formats,
                   connector=d["connector"], owner=d["owner"], licence=d["licence"], synthetic=bool(d["synthetic"]),
-                  refresh=d["refresh"], storage=d["storage"], config=d.get("config") or {}, notes=d.get("notes"))
+                  refresh=d["refresh"], storage=d["storage"], classification=d.get("classification"),
+                  retention_days=d.get("retention_days"), personal_data_columns=cols,
+                  config=d.get("config") or {}, notes=d.get("notes"))
 
 
 def load_sources(path: Path | None = None) -> list[Source]:
