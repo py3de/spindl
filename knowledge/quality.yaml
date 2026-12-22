@@ -1,0 +1,72 @@
+# Data quality gate (Phase 0.8): metrics, thresholds and data contracts.
+#
+# Every item is measured. An item that fails a check is quarantined: it stays in the raw store and the
+# catalog, but is not handed to Phase 1 (RAG) or Phase 3 (SQL). Each source is then rated on eight rates;
+# a source below a fail threshold fails the gate, and `python -m spindl.quality run` exits with an error,
+# which fails CI.
+
+version: "2026.12-1"
+
+# Item level: when does one item warn or fail?
+item:
+  ocr_confidence:     {warn_below: 0.80, fail_below: 0.60}   # mean Tesseract word confidence per document
+  text_completeness:  {warn_below: 0.95, fail_below: 0.50}   # non-blank pages with usable text / non-blank pages
+  garbled_ratio:      {warn_above: 0.001, fail_above: 0.02}  # replacement, private-use and control characters
+  metadata_completeness: {warn_below: 1.0, fail_below: 0.6}  # filled required fields (knowledge/metadata.yaml)
+  needs_ocr: fail                                            # scanned pages but no OCR engine: no text, so fail
+
+# Source level: the eight rates, with default thresholds and per-source exceptions.
+source:
+  defaults:
+    parsing_success_rate:      {warn_below: 1.0,  fail_below: 0.95}
+    ocr_confidence:            {warn_below: 0.80, fail_below: 0.60}  # mean over OCR-read items, if any
+    text_completeness:         {warn_below: 0.95, fail_below: 0.80}
+    metadata_completeness:     {warn_below: 1.0,  fail_below: 0.80}
+    duplicate_rate:            {warn_above: 0.0,  fail_above: 0.50}
+    corrupted_rate:            {warn_above: 0.0,  fail_above: 0.20}
+    language_match_rate:       {warn_below: 1.0,  fail_below: 0.90}
+    version_validity_rate:     {warn_below: 1.0,  fail_below: 1.0}
+  overrides:
+    shared_drive:
+      duplicate_rate: {warn_above: 0.0, fail_above: 1.0}     # a shared drive is expected to hold copies
+    scanned_records:
+      corrupted_rate: {warn_above: 0.0, fail_above: 0.5}     # the demo folder holds one aborted transfer on purpose
+      parsing_success_rate: {warn_below: 1.0, fail_below: 0.5}
+
+# Data contracts for structured sources: the schema the downstream SQL agent relies on. If a plant system
+# changes its export, the gate fails here instead of the agent answering from data it misreads.
+contracts:
+  maintenance_log:
+    format: csv
+    columns:
+      event_id:      {required: true, pattern: '^EV-\d{5}$', unique: true}
+      date:          {required: true, type: date}
+      machine_id:    {required: true, registry: machines}
+      asset_id:      {required: true, registry: assets, belongs_to: machine_id}
+      type:          {required: true, allowed: [inspection, preventive, corrective]}
+      description:   {required: true}
+      downtime_min:  {required: true, type: integer, min: 0}
+      technician_id: {required: true, pattern: '^T-\d{2}$'}
+  erp_plm:
+    format: json
+    collections:
+      assets:
+        id:          {required: true, registry: assets}
+        machine_id:  {required: true, registry: machines}
+        product:     {required: true}
+        status:      {required: true, allowed: [in_service, out_of_service, scrapped]}
+        updated_at:  {required: true, type: timestamp}
+      work-orders:
+        id:          {required: true, pattern: '^WO-\d{4}$'}
+        asset_id:    {required: true, registry: assets}
+        type:        {required: true, allowed: [inspection, preventive, corrective]}
+        status:      {required: true, allowed: [open, in_progress, closed]}
+        opened:      {required: true, type: date}
+        updated_at:  {required: true, type: timestamp}
+  cnc_vibration:
+    format: hdf5
+    dataset: vibration_data
+    ndim: 2
+    columns: 3                      # x, y, z acceleration
+    dtype_kinds: [f, i]             # the real files mix float64, int64 and float32: numeric is what is checked
+    min_rows: 2000                  # at least one second at 2 kHz

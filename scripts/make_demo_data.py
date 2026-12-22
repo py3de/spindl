@@ -150,6 +150,61 @@ def write_contractors(path: Path) -> None:
     wb.save(path)
 
 
+# Scanned paper records: images of text only, no text layer, so only OCR can read them. Both carry a person's
+# name, so OCR text must reach the personal-data scan. A third file is a scan cut off mid-transfer.
+SCANS = [
+    ("inspection_M03_2025-09-14.pdf", [
+        BANNER[:60], BANNER[60:],
+        "",
+        "INSPECTION RECORD - MACHINE M03",
+        "Asset: M03-SPINDLE-MOTOR (MS2N servo motor)",
+        "Date: 2025-09-14   Shift: early",
+        "Inspector: Max Mustermann, Tel. +49 711 555 0133",
+        "",
+        "1. Power connector locked and undamaged ......... OK",
+        "2. Encoder cable routing in drag chain .......... OK",
+        "3. Motor housing temperature by hand ............ OK",
+        "4. Unusual noise at 3000 rpm .................... none",
+        "",
+        "Result: no findings. Next inspection in 6 months.",
+    ]),
+    ("pruefprotokoll_M01_pneumatik.pdf", [
+        "SYNTHETISCHE DEMODATEN - kein echtes Dokument.",
+        "",
+        "PRUEFPROTOKOLL PNEUMATIK - MASCHINE M01",
+        "Anlage: M01-CLAMPING (Ventilsystem AV03)",
+        "Datum: 2025-10-02",
+        "Pruefer: Erika Mustermann, Telefon +49 711 555 0100",
+        "",
+        "1. Dichtheit der Ventile geprueft ............... in Ordnung",
+        "2. Spanndruck am Werkstueck gemessen ............ in Ordnung",
+        "3. Schalldaempfer verschmutzt ................... gereinigt",
+        "",
+        "Ergebnis: Anlage freigegeben.",
+    ]),
+]
+FONT_CANDIDATES = ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf",
+                   "/Library/Fonts/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf"]
+
+
+def write_scan(lines: list[str], path: Path, seed: int) -> None:
+    """An A4 page at 200 dpi, slightly rotated, grey and noisy, saved as an image-only PDF."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    font_path = next((f for f in FONT_CANDIDATES if Path(f).exists()), None)
+    font = ImageFont.truetype(font_path, 34) if font_path else ImageFont.load_default(size=34)
+    img = Image.new("L", (1654, 2339), 245)
+    draw = ImageDraw.Draw(img)
+    y = 180
+    for line in lines:
+        draw.text((150, y), line, fill=25, font=font)
+        y += 62
+    rng = np.random.default_rng(seed)
+    img = img.rotate(0.7, resample=Image.BICUBIC, fillcolor=245).filter(ImageFilter.GaussianBlur(0.6))
+    arr = np.asarray(img, dtype=np.int16) + rng.normal(0, 9, (img.height, img.width)).astype(np.int16)
+    Image.fromarray(np.clip(arr, 0, 255).astype("uint8")).save(path, "PDF", resolution=200)
+
+
 def write_spare_parts(assets: list[dict], path: Path, rng: random.Random) -> None:
     wb = Workbook()
     ws = wb.active
@@ -208,7 +263,7 @@ def main() -> None:
     rng = random.Random(42)
     if DEMO.exists():
         shutil.rmtree(DEMO)
-    for sub in ["work_instructions", "engineering_reports", "spare_parts", "cmms", "erp", "shared_drive"]:
+    for sub in ["work_instructions", "engineering_reports", "spare_parts", "cmms", "erp", "shared_drive", "scans"]:
         (DEMO / sub).mkdir(parents=True)
     for wi in INSTRUCTIONS + [REV_B]:
         write_instruction(wi, DEMO / "work_instructions" / wi["file"])
@@ -221,6 +276,10 @@ def main() -> None:
     shutil.copy2(DEMO / "work_instructions" / INSTRUCTIONS[1]["file"], DEMO / "shared_drive" / "valve change (copy).docx")
     shutil.copy2(DEMO / "spare_parts" / "spare_parts.xlsx", DEMO / "shared_drive" / "Ersatzteile_final_v2.xlsx")
     write_contractors(DEMO / "shared_drive" / "Dienstleister_Kontakte.xlsx")
+    for i, (name, lines) in enumerate(SCANS):
+        write_scan(lines, DEMO / "scans" / name, seed=i)
+    whole = (DEMO / "scans" / SCANS[0][0]).read_bytes()  # a transfer that broke off: the first 40 % of a scan
+    (DEMO / "scans" / "inspection_M02_transfer_aborted.pdf").write_bytes(whole[: len(whole) * 2 // 5])
     (DEMO / "README.md").write_text(
         f"# Demo sources\n\n{BANNER}\n\nRegenerate with `python scripts/make_demo_data.py`. "
         "See knowledge/sources.yaml for how each folder is catalogued.\n", encoding="utf-8")

@@ -1,0 +1,85 @@
+# Metadata model (Phase 0.10): one record per item, which every chunk inherits in Phase 1.
+# Retrieval filters on these fields before it searches: only current versions, only what the user may see,
+# only the right product, document type and language. Values of vocabulary fields must come from the
+# vocabularies below; synonyms (English and German) map to the canonical value.
+
+version: "2026.12-1"
+
+fields:
+  doc_id:           {type: string,  filter: true,  description: Logical document (from governance)}
+  title:            {type: string,  filter: false, description: Document title}
+  doc_type:         {type: string,  filter: true,  vocabulary: doc_types, description: What kind of document}
+  products:         {type: list,    filter: true,  vocabulary: products, description: Products the item is about}
+  product_families: {type: list,    filter: true,  vocabulary: families, description: Derived from products}
+  assets:           {type: list,    filter: true,  description: Assets in the registry}
+  machines:         {type: list,    filter: true,  description: Machines, from assets or mentions}
+  plants:           {type: list,    filter: true,  description: Plants, from machines}
+  language:         {type: string,  filter: true,  vocabulary: languages, description: Language of the content}
+  level:            {type: string,  filter: true,  description: Classification (from governance)}
+  personal_data:    {type: boolean, filter: true,  description: Contains personal data}
+  version_label:    {type: string,  filter: false, description: Version label}
+  version_state:    {type: string,  filter: true,  description: current | superseded | withdrawn}
+  valid_from:       {type: timestamp, filter: true, description: When this version became valid}
+  source_id:        {type: string,  filter: true,  description: Source in the catalog}
+  source_kind:      {type: string,  filter: true,  description: documents | api | database}
+  owner:            {type: string,  filter: false, description: Accountable owner (from the catalog)}
+  synthetic:        {type: boolean, filter: true,  description: Demo data}
+  media_type:       {type: string,  filter: true,  description: Detected format}
+  pages:            {type: integer, filter: false, description: Pages or sheets}
+
+# Fields that must be filled, per kind of source. Completeness = filled required fields / required fields.
+required:
+  documents: [doc_id, title, doc_type, products, language, level, version_state, valid_from, source_id, owner]
+  api:       [doc_id, doc_type, assets, level, version_state, valid_from, source_id, owner]
+  database:  [doc_id, doc_type, machines, level, version_state, valid_from, source_id, owner]
+
+# Default document type per source; manuals take theirs from the manifest, other items are matched by
+# title and file name against the synonyms below (e.g. a contact list on the shared drive).
+source_doc_types:
+  vendor_pages: web_page
+  work_instructions: work_instruction
+  engineering_reports: root_cause_analysis
+  scanned_records: inspection_record
+  spare_parts: spare_parts_list
+  maintenance_log: maintenance_log
+  cnc_vibration: sensor_recording
+
+vocabularies:
+  doc_types:
+    operating_instructions: [operating instructions, betriebsanleitung, project planning, projektierung]
+    user_manual:            [user manual, benutzerhandbuch, handbuch]
+    quick_start:            [quick start, kurzanleitung, schnellstart]
+    overview:               [overview, übersicht, uebersicht, product overview]
+    web_page:               [web page, webseite, product page]
+    work_instruction:       [work instruction, arbeitsanweisung, wartungsanweisung]
+    root_cause_analysis:    [root cause analysis, rca, ursachenanalyse, fehleranalyse]
+    inspection_record:      [inspection record, inspection, prüfprotokoll, pruefprotokoll, prüfbericht]
+    spare_parts_list:       [spare parts, ersatzteile, ersatzteilliste]
+    contact_list:           [contacts, contact list, kontakte, kontaktliste, dienstleister]
+    maintenance_log:        [maintenance log, wartungsprotokoll, instandhaltungsprotokoll]
+    erp_asset:              [asset record, anlagenstammsatz]
+    erp_work_order:         [work order, arbeitsauftrag, auftrag]
+    sensor_recording:       [sensor recording, vibration recording, messung]
+  products:
+    MS2N:               [MS2N, MS2N servo motor, MS2N servomotor]
+    MS2S:               [MS2S]
+    KSM02:              [KSM02]
+    HCS01:              [HCS01]
+    HCS02:              [HCS02]
+    HCS04:              [HCS04]
+    HMU05:              [HMU05]
+    HMV01:              [HMV01]
+    ctrlX DRIVE:        [ctrlX DRIVE, ctrlX_DRIVE]
+    AV03-AV05:          [AV03-AV05, AV03, AV05]
+    AV-EP:              [AV-EP]
+    Smart Flex Effector: [Smart Flex Effector]
+    Cobot Palletizer:   [Cobot Palletizer]
+  families:
+    servomotor: [MS2N, MS2S, KSM02]
+    drive:      [HCS01, HCS02, HCS04, HMU05, HMV01, ctrlX DRIVE]
+    pneumatics: [AV03-AV05, AV-EP]
+    robotics:   [Smart Flex Effector, Cobot Palletizer]
+  languages:
+    en: [en, english, englisch]
+    de: [de, german, deutsch]
+    multi: [multi, multilingual, mehrsprachig]

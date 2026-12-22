@@ -25,13 +25,19 @@ class Registry:
         for a in data["assets"]:
             for d in a.get("doc_ids", []):
                 self.doc_assets[d].add(a["asset_id"])
-        alt = lambda ids: "|".join(re.escape(i) for i in sorted(ids, key=len, reverse=True))  # noqa: E731
+        # OCR confuses 0 and O ("MO3" for "M03"), so a 0 in an ID also matches the letter O
+        tolerant = lambda i: re.escape(i).replace("0", "[0O]")  # noqa: E731
+        alt = lambda ids: "|".join(tolerant(i) for i in sorted(ids, key=len, reverse=True))  # noqa: E731
         self._assets = re.compile(rf"(?<![\w-])({alt(self.asset_machine)})(?![\w-])")
         self._machines = re.compile(rf"(?<![\w-])({alt(self.machine_plant)})(?![\w])")
+        self._canon = {i.replace("0", "O"): i for i in list(self.asset_machine) + list(self.machine_plant)}
+
+    def _canonical(self, found: str) -> str:
+        return self._canon.get(found.replace("0", "O"), found)
 
     def mentioned(self, text: str) -> tuple[set, set]:
-        assets = set(self._assets.findall(text))
-        machines = set(self._machines.findall(text))
+        assets = {self._canonical(a) for a in self._assets.findall(text)}
+        machines = {self._canonical(m) for m in self._machines.findall(text)}
         return machines, assets
 
     def scope(self, *, source_id: str, item_key: str, media: str, doc_id: str, content: bytes | None,

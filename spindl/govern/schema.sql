@@ -110,3 +110,22 @@ CREATE TABLE IF NOT EXISTS governance_decisions (  -- overrides as applied, the 
     approved_on  DATE,
     applied_at   TIMESTAMP
 );
+
+-- Block 3: OCR results per page (expensive, so cached) and page facts the quality gate reads.
+CREATE TABLE IF NOT EXISTS ocr_pages (
+    sha256       VARCHAR,
+    page         INTEGER,
+    engine       VARCHAR,
+    confidence   DOUBLE,
+    words        INTEGER,
+    text         VARCHAR,          -- raw OCR text: same sensitivity as the raw object, kept in this catalog only
+    created_at   TIMESTAMP,
+    PRIMARY KEY (sha256, page, engine)
+);
+ALTER TABLE content_scans ADD COLUMN IF NOT EXISTS parse_error VARCHAR;
+ALTER TABLE content_scans ADD COLUMN IF NOT EXISTS blank_pages INTEGER;
+ALTER TABLE content_scans ADD COLUMN IF NOT EXISTS low_text_pages INTEGER;
+ALTER TABLE content_scans ADD COLUMN IF NOT EXISTS ocr_needed_pages INTEGER;
+ALTER TABLE content_scans ADD COLUMN IF NOT EXISTS ocr_pages INTEGER;
+ALTER TABLE content_scans ADD COLUMN IF NOT EXISTS ocr_confidence DOUBLE;
+ALTER TABLE content_scans ADD COLUMN IF NOT EXISTS garbled_ratio DOUBLE;

@@ -39,7 +39,7 @@ personal_data:
     PERSON: [author, autor, verfasser, verfasst, erstellt von, prepared by, approved by, geprüft von,
              freigegeben von, contact, kontakt, ansprechpartner, technician, techniker, engineer, ingenieur, name,
              signed, unterschrift, owner, verantwortlich, responsible, herr, frau, director, direktor, manager,
-             geschäftsführer, signature, signatory]
+             geschäftsführer, signature, signatory, inspector, inspected by, prüfer, pruefer, kontrolliert von]
     PHONE_NUMBER: [phone, telephone, tel, telefon, mobile, mobil, handy, fax, contact, kontakt]
     CREDIT_CARD: [card, karte, kreditkarte, credit, visa, mastercard, amex, payment, zahlung]
   # Contact data of organisations is not personal data: role mailboxes (service@...) and phone numbers next to

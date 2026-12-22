@@ -28,7 +28,7 @@ principals:
 
   - id: owner-maintenance
     role: data_owner
-    owns: [work_instructions, engineering_reports, spare_parts, shared_drive, maintenance_log]
+    owns: [work_instructions, engineering_reports, scanned_records, spare_parts, shared_drive, maintenance_log]
     plants: [DEMO-PLANT-1]
 
   - id: owner-plant-it

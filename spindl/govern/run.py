@@ -21,7 +21,8 @@ from pathlib import Path
 from .. import paths
 from ..ingest.bronze import RawStore, utcnow
 from ..ingest.catalog import Source
-from ..ingest.text import TEXT_TYPES, extract_pages, extract_tables
+from ..ingest.text import TEXT_TYPES, extract_document, extract_tables
+from ..ocr import Ocr, OcrPage
 from ..provenance import link, record_activity
 from .identity import Identity, as_copy, label_key, load_manifest, resolve
 from .pii import Detector, Finding, mask, redact, value_hash
@@ -47,22 +48,44 @@ def ensure_schema(store: RawStore) -> None:
     store.db.execute(SCHEMA.read_text(encoding="utf-8"))
 
 
-def scan_key(detector_fp: str, policy: Policy, source: Source) -> str:
-    """Fingerprint of everything that decides what a scan finds; a change means the content is read again."""
-    parts = [detector_fp, json.dumps(policy.data["classification"]["markers"], sort_keys=True),
-             json.dumps(source.personal_data_columns, sort_keys=True)]
+# Bump when the text pipeline changes (extraction, language detection, OCR handling): cached scans are redone.
+SCAN_VERSION = "3"
+
+
+def scan_key(detector_fp: str, policy: Policy, source: Source, ocr: str = "none") -> str:
+    """Fingerprint of everything that decides what a scan finds; a change means the content is read again.
+    Includes the OCR engine: installing Tesseract later makes scanned documents be read again."""
+    parts = [SCAN_VERSION, detector_fp, json.dumps(policy.data["classification"]["markers"], sort_keys=True),
+             json.dumps(source.personal_data_columns, sort_keys=True), ocr]
     return hashlib.sha256("|".join(parts).encode()).hexdigest()[:16]
+
+
+class OcrCache:
+    """OCR results per object, page and engine, so a page is only ever read once."""
+
+    def __init__(self, db, engine: str):
+        self.db, self.engine = db, engine
+
+    def get(self, sha: str, page: int) -> OcrPage | None:
+        row = self.db.execute("SELECT text, confidence, words FROM ocr_pages WHERE sha256 = ? AND page = ? AND "
+                              "engine = ?", [sha, page, self.engine]).fetchone()
+        return OcrPage(row[0], row[1], row[2]) if row else None
+
+    def put(self, sha: str, page: int, result: OcrPage) -> None:
+        self.db.execute("INSERT OR REPLACE INTO ocr_pages VALUES (?,?,?,?,?,?,?)",
+                        [sha, page, self.engine, result.confidence, result.words, result.text, utcnow()])
 
 
 class Governor:
     def __init__(self, store: RawStore, sources: list[Source], policy: Policy, silver_root: Path | None = None,
-                 registry: Registry | None = None):
+                 registry: Registry | None = None, ocr: Ocr | None = None):
         self.store, self.db, self.policy = store, store.db, policy
         self.sources = {s.source_id: s for s in sources}
         self.order = {s.source_id: i for i, s in enumerate(sources)}
         self.silver = silver_root or paths.SILVER
         self.registry = registry or Registry()
         self._detector: Detector | None = None
+        self._ocr: Ocr | None = ocr
         self._rows: dict[str, list] = defaultdict(list)  # batched inserts, written by _flush()
         self.pd_cfg = policy.data["personal_data"]
         self.markers = [(re.compile(m["pattern"], re.I | re.M), m["level"])
@@ -74,6 +97,12 @@ class Governor:
         if self._detector is None:  # loading spaCy models takes seconds; only when something must be read
             self._detector = Detector(self.pd_cfg)
         return self._detector
+
+    @property
+    def ocr(self) -> Ocr:
+        if self._ocr is None:
+            self._ocr = Ocr()
+        return self._ocr
 
     def detector_fp(self) -> str:
         return hashlib.sha256(json.dumps(self.pd_cfg, sort_keys=True, default=str).encode()).hexdigest()[:12]
@@ -229,7 +258,7 @@ class Governor:
     def _scan(self, src: Source, sha: str, media: str, act: str) -> tuple[Scan, int]:
         if media not in TEXT_TYPES:
             return Scan(), 0
-        key = scan_key(self.detector_fp(), self.policy, src)
+        key = scan_key(self.detector_fp(), self.policy, src, self.ocr.describe())
         row = self.db.execute("""SELECT language, pages, text_chars, marker_level, marker_text, machines, assets
                                  FROM content_scans WHERE sha256 = ? AND scan_key = ?""", [sha, key]).fetchone()
         if row:
@@ -238,10 +267,26 @@ class Governor:
             return Scan(row[0], row[1], row[2], findings, row[3], row[4], tuple(row[5] or ()), tuple(row[6] or ())), 0
 
         data = self.store.read(sha)
-        pages = extract_pages(data, media)
+        ex = extract_document(data, media, ocr=self.ocr, cache=OcrCache(self.db, self.ocr.describe()), sha=sha)
+        facts = {"parse_error": ex.error, "blank_pages": sum(i.blank for i in ex.info),
+                 "low_text_pages": sum(1 for i in ex.info if not i.blank and i.chars < 50),
+                 "ocr_needed_pages": sum(1 for i in ex.info if i.needs_ocr and not i.ocr),
+                 "ocr_pages": sum(i.ocr for i in ex.info),
+                 "ocr_confidence": (round(sum(i.ocr_confidence for i in ex.info if i.ocr) /
+                                          max(1, sum(i.ocr for i in ex.info)), 3) if any(i.ocr for i in ex.info)
+                                    else None),
+                 "garbled_ratio": ex.garbled_ratio}
+        if ex.error:  # unreadable: recorded for the quality gate, nothing to scan or redact
+            self._save_scan(sha, key, "unknown", [], None, None, set(), set(), 0, facts)
+            return Scan(), 1
+        pages = ex.pages
         text_findings, language = self.detector.analyze_pages(pages)
         table_findings = []
-        for no, table in enumerate(extract_tables(data, media), start=1):
+        try:
+            tables = extract_tables(data, media)
+        except Exception:  # noqa: BLE001 - text was readable; a table layer that is not is no reason to stop
+            tables = []
+        for no, table in enumerate(tables, start=1):
             table_findings += self.detector.analyze_table(table, src.personal_data_columns, page=no)
         table_values = {(f.page, re.sub(r"\s+", "", f.value).lower()) for f in table_findings}
         findings = table_findings + [f for f in text_findings
@@ -259,13 +304,19 @@ class Governor:
                     level, mtext = lv, m.group(0).strip()[:80]
         machines, assets = self.registry.mentioned("\n".join(pages))
         personal = [f for f in findings if f.category == "personal"]
-        self.db.execute("INSERT OR REPLACE INTO content_scans VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                        [sha, key, utcnow(), language, len(pages), sum(map(len, pages)), len(personal), level, mtext,
-                         sorted(machines), sorted(assets)])
+        self._save_scan(sha, key, language, pages, level, mtext, machines, assets, len(personal), facts)
         self._write_silver(sha, key, pages, findings, act)
         rows = [(f.entity, f.category, f.entity in sensitive) for f in findings]
         return Scan(language, len(pages), sum(map(len, pages)), rows, level, mtext,
                     tuple(sorted(machines)), tuple(sorted(assets))), 1
+
+    def _save_scan(self, sha, key, language, pages, level, mtext, machines, assets, n_personal, facts) -> None:
+        cols = ["sha256", "scan_key", "scanned_at", "language", "pages", "text_chars", "findings", "marker_level",
+                "marker_text", "machines", "assets", *facts]
+        vals = [sha, key, utcnow(), language, len(pages), sum(map(len, pages)), n_personal, level, mtext,
+                sorted(machines), sorted(assets), *facts.values()]
+        self.db.execute(f"INSERT OR REPLACE INTO content_scans ({', '.join(cols)}) VALUES "
+                        f"({', '.join('?' * len(cols))})", vals)
 
     def _write_silver(self, sha: str, key: str, pages: list[str], findings: list[Finding], act: str) -> None:
         by_page = defaultdict(list)
