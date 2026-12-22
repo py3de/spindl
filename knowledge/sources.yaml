@@ -83,6 +83,21 @@ sources:
     retention_days: 3650
     notes: Reports carry their own classification stamp, which the content rules pick up
 
+  - source_id: scanned_records
+    name: Scanned inspection records (paper, scanned)
+    kind: documents
+    format: pdf
+    connector: folder
+    config: {path: data/demo/scans, include: ["*.pdf"]}
+    owner: Quality assurance (demo)
+    licence: Synthetic, part of this repository
+    synthetic: true
+    refresh: daily
+    storage: copy
+    classification: internal
+    retention_days: 3650
+    notes: Image-only PDFs that only OCR can read, and one file cut off during transfer (for the quality gate)
+
   - source_id: spare_parts
     name: Spare-parts list
     kind: documents

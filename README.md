@@ -74,9 +74,9 @@ python -m spindl.store info
 
 ## Phase 0: enterprise data foundation
 
-Before any RAG, every source goes through one ingestion and governance layer, the same way a plant's documents,
-APIs and databases would. Block 1 (sources and raw data) and block 2 (identity and governance) are built; the
-quality gate and the metadata model follow in block 3.
+Before any RAG, every source goes through one ingestion, governance and quality layer, the same way a plant's
+documents, APIs and databases would: sources and raw data (block 1), identity and governance (block 2), and the
+quality gate with the metadata model (block 3). Phase 1 only ever sees what has passed all three.
 
 ```
  Documents (PDF, DOCX, XLSX, HTML)   APIs (REST/JSON)   Databases (CSV export, HDF5)
@@ -94,6 +94,10 @@ quality gate and the metadata model follow in block 3.
         governance: identity + versions | classification + access policy | personal data (Presidio) | retention
                                             |
         silver layer: governed text, personal data redacted, every step traceable (lineage)
+                                            |
+        quality gate: OCR for scans, 8 metrics, data contracts -> route: RAG | SQL | archive | quarantine
+                                            |
+        metadata model: one record per item, controlled vocabularies -> pre-filtered retrieval candidates
 ```
 
 | # | Capability | How |
@@ -105,14 +109,17 @@ quality gate and the metadata model follow in block 3.
 | 0.5 | Document identity + versioning | logical documents separate from content: resolved from the manifest, Office properties, file names, record IDs; versions current / superseded / withdrawn; copies join their document; API record history becomes versions |
 | 0.6 | Security classification + access | four levels; source defaults raised by classification stamps and personal data, lowered only by an approved, audited override; 8 roles with attribute-based scope (machines, assets, plants) |
 | 0.7 | Personal data | Microsoft Presidio with English and German spaCy models, tuned on the real manuals; tables by header or declared column; values never stored; redacted silver text; GDPR retention plan |
+| 0.8 | Data quality gate | parsing, OCR confidence, text completeness, metadata completeness, duplicates, corrupted files, language, version validity; per-item checks and per-source thresholds; failing items are quarantined, a failing source fails CI; data contracts for the CSV, ERP and HDF5 sources |
 | 0.9 | Deduplication | exact duplicates are stored once by design; near-duplicates (e.g. revision A vs B) are flagged above a similarity of 0.7, never deleted |
+| 0.10 | Metadata model | one record per item (doc type, products, assets, machines, language, level, version, ...) with English/German vocabularies; completeness measured; drives pre-filtered retrieval |
 
 Formats are checked from the bytes, not the file name: a video saved as `.pdf` is rejected at the door.
 One failing file or page fails that item, not the run; an unreachable source is recorded as `unavailable`.
 
 **Demo sources.** The real sources (manuals, vendor pages, CNC data) don't cover every enterprise format, so
-`data/demo/` adds work instructions (DOCX), a spare-parts list (XLSX), a CMMS export (CSV), a shared drive with
-copies, and a mock ERP/PLM REST API (`services/mock_erp`). All of it is **synthetic**, says so in every file,
+`data/demo/` adds work instructions (DOCX), a root-cause report, a spare-parts list (XLSX), a CMMS export (CSV),
+a shared drive with copies, scanned inspection records (image-only PDFs, one cut off during transfer), and a mock
+ERP/PLM REST API (`services/mock_erp`). All of it is **synthetic**, says so in every file,
 and is marked `synthetic: true` in the catalog.
 
 ```powershell
@@ -185,19 +192,72 @@ Known limits, on purpose for now: access is decided per document, so a technicia
 plant-wide maintenance log sees all of its rows (row-level security comes with the SQL agent in Phase 3);
 personal-data detection covers English and German (other languages get the pattern checks only).
 
+### Quality gate and metadata: is it good enough, and where does it go?
+
+```
+python -m spindl.quality run
+source                parsing  ocr conf   text  metadata  duplicates  corrupted  language  versions   status
+manuals                  1.00         -   1.00      1.00        0.00       0.00      1.00      1.00   pass
+scanned_records          0.67!     0.91   1.00      0.93!       0.00       0.33!        -      1.00   warn
+shared_drive             1.00         -   1.00      1.00        0.67!      0.00         -      1.00   warn
+cnc_vibration            1.00         -      -      1.00        0.00       0.00         -      1.00   pass
+...
+1783 items: archive 1, quarantine 1, rag 35, sql 1746
+gate passed
+```
+
+Every item is checked and routed: documents to RAG (Phase 1), ERP records, the CMMS export and the CNC recordings to
+the SQL agent (Phase 3), superseded versions to the archive, and anything that fails to quarantine, with the reason.
+A source beyond a fail threshold (`knowledge/quality.yaml`) fails the gate, and CI with it.
+
+- **OCR for scans.** A page with almost no text but an image covering most of it is a scan; it is rendered at
+  300 dpi and read by Tesseract (German and English), with the mean word confidence as a quality metric (0.92 and
+  0.90 on the demo scans). On the 1,968 pages of the real manuals the rule triggers for none, so no drawing page is
+  misread. OCR text goes through governance like any other text: the inspector's name and phone number on a scanned
+  record are found and redacted. Without Tesseract, scans are quarantined as "needs OCR" instead of passing with no
+  text. OCR confuses 0 and O ("MO3"), so machine and asset IDs are matched tolerantly.
+- **Data contracts** for the structured sources state columns, types, patterns, allowed values and registry
+  references (an asset must belong to the machine in the same row). If a plant system changes its export, the gate
+  fails before the SQL agent misreads the data. All 1,702 CNC recordings meet their contract, but the gate found
+  that their data types are mixed (810 float64, 765 int64, 127 float32): Part C has to normalise them.
+- **Metadata model** (`knowledge/metadata.yaml`): one record per item, values from controlled vocabularies with
+  English and German synonyms ("Prüfprotokoll" is an `inspection_record`), copies inherit from their document.
+  Phase 1 narrows every search with it, together with the gate and the access policy:
+
+```
+python -m spindl.quality find --as partner-pneumatics --product AV03-AV05
+1783 items -> 10 match the filters and passed the gate -> 3 not visible to partner-pneumatics -> 7 candidates
+```
+
+```powershell
+python -m spindl.quality run                     # measure, route, rate; exit code 1 if a source fails
+python -m spindl.quality quarantine              # what failed, and why
+python -m spindl.quality checks scanned_records:inspection_M03_2025-09-14.pdf
+python -m spindl.quality metadata WI-003         # the metadata record every chunk will inherit
+python -m spindl.quality find --as tech-m01-m02 --product MS2N
+python -m spindl.quality contracts
+```
+
+Tesseract is optional but recommended: on Windows install the UB Mannheim build (`winget install --id
+UB-Mannheim.TesseractOCR -e`, plus the German language data), or set `SPINDL_TESSERACT` to its path.
+`SPINDL_OCR=off` shows how the gate treats scans without it.
+
 ## Repository layout
 
 ```
 spindl/                  shared code: paths, manifests, knowledge-base store
 spindl/ingest/           Phase 0: source catalog, connectors, sync engine, raw store, deduplication
 spindl/govern/           Phase 0: identity + versions, classification, access policy, personal data, retention
+spindl/quality/          Phase 0: quality gate, data contracts, metadata model, pre-filtered candidates
 spindl/provenance.py     lineage (W3C PROV style) shared by ingestion and governance
+spindl/ocr.py            scan detection and Tesseract OCR with confidences
 services/mock_erp/       mock ERP/PLM REST API serving the synthetic demo records
 scripts/                 make_demo_data.py regenerates data/demo/
 pipelines/b_documents/   part B: download (checksum-verified), later parse / extract / validate
 pipelines/c_machine/     part C: download (pinned commit), run naming, later features
 knowledge/               schema.sql, catalog.yaml (semantic layer), registry.yaml (assets), sources.yaml
 knowledge/governance/    policy.yaml, principals.yaml (demo users), overrides.yaml (approved decisions)
+knowledge/quality.yaml   quality thresholds and data contracts; knowledge/metadata.yaml: fields and vocabularies
 data/demo/               synthetic demo sources (DOCX, XLSX, CSV, ERP seed), committed
 data/manifests/          manuals.yaml, cnc.yaml, cnc.lock.json
 tests/                   pytest; CI runs them on every push
@@ -210,7 +270,7 @@ German. The agent searches it before writing SQL; a test makes sure no column is
 
 | Phase | Content | Done when |
 |---|---|---|
-| **0. Data foundation** | schema, catalog, registry, verified downloads, CI ✅; block 1: sources, ingestion, raw store, dedup ✅; block 2: provenance, identity and versions, classification and access, personal data ✅; block 3: quality gate, metadata model | every source ingested, governed and quality-checked in CI |
+| **0. Data foundation** ✅ | schema, catalog, registry, verified downloads, CI; block 1: sources, ingestion, raw store, dedup; block 2: provenance, identity and versions, classification and access, personal data; block 3: OCR, quality gate, data contracts, metadata model | every source ingested, governed and quality-checked in CI |
 | 1. B core | parsing, technical-data and fault extraction, validation, gold set | precision/recall measured on MS2N, MS2S, HCS01 (DE + EN) |
 | 2. B complete | LLM extraction of maintenance rules and safety, review app, all manuals | maintenance plan per asset |
 | 3. C core | vibration features, checked SQL, gold questions | execution accuracy measured |
